@@ -1,0 +1,195 @@
+{
+  "uid": "perf-v1-v2",
+  "title": "Performance v1 vs v2 - ShopAPI",
+  "description": "Temps aligné : 0 s = début du test. Les 30 premières secondes correspondent à la montée en charge.",
+  "timezone": "utc",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "time": { "from": "2026-01-01T00:00:00.000Z", "to": "2026-01-01T00:03:10.000Z" },
+  "templating": {
+    "list": [
+      {
+        "name": "endpoint",
+        "label": "Endpoint",
+        "type": "query",
+        "datasource": { "type": "grafana-postgresql-datasource", "uid": "perfdb" },
+        "query": "SELECT DISTINCT label FROM samples ORDER BY 1",
+        "definition": "SELECT DISTINCT label FROM samples ORDER BY 1",
+        "refresh": 1,
+        "includeAll": false,
+        "multi": false,
+        "current": { "text": "02_Recherche", "value": "02_Recherche" }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "table",
+      "title": "Verdicts de régression v1 → v2 (étape 4)",
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "perfdb" },
+      "gridPos": { "x": 0, "y": 0, "w": 24, "h": 7 },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "perfdb" },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT endpoint, verdict, p50_v1, p50_v2, delta_p50_pct, p90_v1, p90_v2, delta_p90_pct, ic95_p90, mannwhitney_p, errors_v1, errors_v2, fisher_p FROM comparison ORDER BY endpoint"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "verdict" },
+            "properties": [
+              { "id": "custom.cellOptions", "value": { "type": "color-background" } },
+              { "id": "mappings", "value": [ { "type": "value", "options": {
+                "REGRESSION": { "color": "red", "index": 0 },
+                "REGRESSION_PROBABLE": { "color": "orange", "index": 1 },
+                "NON_CONCLUANT": { "color": "yellow", "index": 2 },
+                "AMELIORATION": { "color": "green", "index": 3 },
+                "AMELIORATION_PROBABLE": { "color": "light-green", "index": 4 },
+                "STABLE": { "color": "blue", "index": 5 }
+              } } ] }
+            ]
+          }
+        ]
+      },
+      "options": { "showHeader": true }
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "p90 de $endpoint par fenêtre de 10 s (ligne rouge = SLA 500 ms)",
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "perfdb" },
+      "gridPos": { "x": 0, "y": 7, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "perfdb" },
+          "format": "time_series",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT $__timeGroupAlias(t_aligne, '10s'), version AS metric, percentile_cont(0.9) WITHIN GROUP (ORDER BY elapsed) AS value FROM samples WHERE label = '$endpoint' AND $__timeFilter(t_aligne) GROUP BY 1, 2 ORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": { "thresholdsStyle": { "mode": "line" } },
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "red", "value": 500 } ] }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Médiane (p50) de $endpoint par fenêtre de 10 s",
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "perfdb" },
+      "gridPos": { "x": 12, "y": 7, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "perfdb" },
+          "format": "time_series",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT $__timeGroupAlias(t_aligne, '10s'), version AS metric, percentile_cont(0.5) WITHIN GROUP (ORDER BY elapsed) AS value FROM samples WHERE label = '$endpoint' AND $__timeFilter(t_aligne) GROUP BY 1, 2 ORDER BY 1"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ms" }, "overrides": [] }
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Débit de $endpoint (requêtes par seconde)",
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "perfdb" },
+      "gridPos": { "x": 0, "y": 15, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "perfdb" },
+          "format": "time_series",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT $__timeGroupAlias(t_aligne, '10s'), version AS metric, count(*) / 10.0 AS value FROM samples WHERE label = '$endpoint' AND $__timeFilter(t_aligne) GROUP BY 1, 2 ORDER BY 1"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "reqps" }, "overrides": [] }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Erreurs par fenêtre de 10 s (tous endpoints)",
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "perfdb" },
+      "gridPos": { "x": 12, "y": 15, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "perfdb" },
+          "format": "time_series",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT $__timeGroupAlias(t_aligne, '10s'), version AS metric, sum(CASE WHEN success THEN 0 ELSE 1 END) AS value FROM samples WHERE $__timeFilter(t_aligne) GROUP BY 1, 2 ORDER BY 1"
+        }
+      ],
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "bars", "fillOpacity": 80 } }, "overrides": [] }
+    },
+    {
+      "id": 6,
+      "type": "table",
+      "title": "Métriques par endpoint et par version (étape 3, warm-up exclu)",
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "perfdb" },
+      "gridPos": { "x": 0, "y": 23, "w": 24, "h": 9 },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "perfdb" },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT endpoint, version, samples, error_rate_pct, mean_ms, p50_ms, p90_ms, p95_ms, p99_ms, throughput_rps FROM metrics ORDER BY endpoint, version"
+        }
+      ],
+      "options": { "showHeader": true }
+    },
+    {
+      "id": 7,
+      "type": "table",
+      "title": "Conclusions : IA contre validation humaine (étape 7)",
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "perfdb" },
+      "gridPos": { "x": 0, "y": 32, "w": 24, "h": 7 },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "perfdb" },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT endpoint, classification_ia, classification_finale, cause_ia, cause_finale, statut, commentaire FROM validation ORDER BY endpoint"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "statut" },
+            "properties": [
+              { "id": "custom.cellOptions", "value": { "type": "color-background" } },
+              { "id": "mappings", "value": [ { "type": "value", "options": {
+                "validee": { "color": "green", "index": 0 },
+                "corrigee": { "color": "orange", "index": 1 }
+              } } ] }
+            ]
+          }
+        ]
+      },
+      "options": { "showHeader": true }
+    }
+  ]
+}

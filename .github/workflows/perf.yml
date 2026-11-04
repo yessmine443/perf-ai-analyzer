@@ -1,0 +1,73 @@
+name: Performance - détection de régressions
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      candidate:
+        description: "Version candidate (v1 pour un test A/A)"
+        default: "v2"
+      run_ai:
+        description: "Générer le brouillon de rapport IA (Ollama, environ 10 min de plus)"
+        type: boolean
+        default: false
+
+jobs:
+  perf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      BASELINE: v1
+      CANDIDATE: ${{ github.event.inputs.candidate || 'v2' }}
+      RUN_AI: ${{ github.event.inputs.run_ai == 'true' && '1' || '0' }}
+      JMETER_VERSION: "5.6.3"
+      OLLAMA_MODEL: qwen2.5:3b
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Dépendances Python
+        run: pip install -r requirements.txt
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Cache JMeter
+        uses: actions/cache@v4
+        with:
+          path: ~/apache-jmeter-${{ env.JMETER_VERSION }}
+          key: jmeter-${{ env.JMETER_VERSION }}
+
+      - name: Installer JMeter
+        run: |
+          if [ ! -x "$HOME/apache-jmeter-$JMETER_VERSION/bin/jmeter" ]; then
+            curl -fsSL "https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-$JMETER_VERSION.tgz" | tar -xz -C "$HOME"
+          fi
+          echo "$HOME/apache-jmeter-$JMETER_VERSION/bin" >> "$GITHUB_PATH"
+
+      - name: Installer Ollama (si rapport IA demandé)
+        if: env.RUN_AI == '1'
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          (ollama serve > /tmp/ollama.log 2>&1 &) || true
+          sleep 5
+          ollama pull "$OLLAMA_MODEL"
+
+      - name: Chaîne de performance
+        run: ./ci/pipeline.sh
+
+      - name: Publier les résultats
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: perf-results
+          path: ci-results/
+          retention-days: 14

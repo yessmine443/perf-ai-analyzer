@@ -1,0 +1,9 @@
+fastapi==0.115.0
+uvicorn==0.30.6
+pandas==2.2.3
+numpy==2.1.1
+scipy==1.14.1
+matplotlib==3.9.2
+jinja2==3.1.4
+requests==2.32.3sqlalchemy==2.0.35
+psycopg2-binary==2.9.9

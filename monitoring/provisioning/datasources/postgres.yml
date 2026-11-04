@@ -1,0 +1,14 @@
+apiVersion: 1
+datasources:
+  - name: PerfDB
+    uid: perfdb
+    type: grafana-postgresql-datasource
+    url: postgres:5432
+    user: perf
+    isDefault: true
+    secureJsonData:
+      password: perf
+    jsonData:
+      database: perf
+      sslmode: disable
+      postgresVersion: 1600

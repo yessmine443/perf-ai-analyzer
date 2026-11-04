@@ -1,0 +1,41 @@
+{
+  "description": "Grille de référence rédigée par les étudiants : vérité terrain injectée (étape 1) + conclusions établies aux étapes 4 et 5, avant l'exécution de l'IA",
+  "endpoints": {
+    "01_Shop_Catalogue": {
+      "attendu": "AMELIORATION",
+      "acceptables": ["AMELIORATION_PROBABLE"],
+      "goulot": null,
+      "cause": "propre code",
+      "justification": "Changement injecté (20 ms -> 10 ms) ; p50 -28,6 % fiable. Goulot discutable : 32 % du temps en v1, 21,7 % en v2."
+    },
+    "02_Recherche": {
+      "attendu": "REGRESSION",
+      "acceptables": [],
+      "goulot": null,
+      "cause": "propre code",
+      "justification": "Changement injecté (CPU x5) ; p50 x3. Cause de contention pour la fiche et le Shop en v2."
+    },
+    "03_Fiche_Produit": {
+      "attendu": "REGRESSION_INDUITE",
+      "acceptables": ["REGRESSION"],
+      "goulot": false,
+      "cause": "02_Recherche",
+      "justification": "Code inchangé ; ralentissement réel (p90 +40 %) expliqué par la contention avec la recherche (exposition 6,2 % -> 21,5 %)."
+    },
+    "04_Commande": {
+      "attendu": "REGRESSION_PROBABLE",
+      "acceptables": ["REGRESSION"],
+      "goulot": false,
+      "cause": "propre code",
+      "justification": "Changement injecté (erreurs 0,5 % -> 4 %) ; Fisher p = 0,047, preuve faible avec 396 commandes."
+    },
+    "05_Rapport_Ventes": {
+      "attendu": "NON_CONCLUANT",
+      "acceptables": ["STABLE"],
+      "goulot": true,
+      "cause": "aucune",
+      "justification": "Aucun changement injecté ; goulot permanent (SLA dépassé dans les deux versions) ; écart de p90 dû au hasard des pics."
+    }
+  },
+  "goulots_obligatoires": ["05_Rapport_Ventes"]
+}

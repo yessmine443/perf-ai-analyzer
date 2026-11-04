@@ -1,0 +1,6 @@
+ci-results*/
+.env
+frontend/node_modules/
+__pycache__/
+results/
+.venv/

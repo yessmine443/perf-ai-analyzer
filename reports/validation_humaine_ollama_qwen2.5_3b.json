@@ -1,0 +1,40 @@
+{
+  "rapport_ia": "reports/rapport_ia_ollama_qwen2.5_3b.json",
+  "modele": "ollama / qwen2.5:3b",
+  "validateur": "yessmine",
+  "debut": "2026-11-04 17:15",
+  "conclusions": {
+    "01_Shop_Catalogue": {
+      "ia": {
+        "endpoint": "01_Shop_Catalogue",
+        "classification": "AMELIORATION",
+        "est_goulot": false,
+        "cause_racine": "aucune",
+        "justification": "Les constats de contention indiquent que 02_Recherche est responsable du ralentissement, ce qui justifie la régression induite. Les temps de latence ont diminué significativement.",
+        "chiffres_cites": [
+          "delta_p50_pct: -28.6%",
+          "delta_p90_pct: -11.6%"
+        ],
+        "confiance": "faible"
+      },
+      "statut": "corrigee",
+      "final": {
+        "endpoint": "01_Shop_Catalogue",
+        "classification": "AMELIORATION",
+        "est_goulot": false,
+        "cause_racine": "aucune",
+        "justification": "Les constats de contention indiquent que 02_Recherche est responsable du ralentissement, ce qui justifie la régression induite. Les temps de latence ont diminué significativement.",
+        "chiffres_cites": [
+          "delta_p50_pct: -28.6%",
+          "delta_p90_pct: -11.6%"
+        ],
+        "confiance": "faible"
+      },
+      "commentaire": "Cause « aucune » incorrecte : l’amélioration vient du changement de l’endpoint lui-même (p50 35 → 25 ms, −28,6 %). La justification de l’IA parlait à tort d’un ralentissement et d’une régression induite, en contradiction avec sa propre classification."
+    }
+  },
+  "goulots": [],
+  "goulots_ajoutes": [],
+  "recommandations": [],
+  "resume": null
+}
