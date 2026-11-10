@@ -11,6 +11,8 @@ import requests
 
 ROOT = Path(__file__).resolve().parent.parent
 
+PROMPT_VERSION = "v1"  # à incrémenter à chaque modification du prompt
+
 CLASSES = ["REGRESSION", "REGRESSION_PROBABLE", "REGRESSION_INDUITE",
            "AMELIORATION", "AMELIORATION_PROBABLE", "STABLE", "NON_CONCLUANT"]
 
@@ -214,6 +216,35 @@ def render_markdown(report: dict, digest: dict, meta: dict) -> str:
     return "\n".join(lines)
 
 
+def log_prompt(outdir: Path, provider: str, model: str, user_prompt: str,
+               raw: str, stats: dict, duration: float, suffix: str) -> None:
+    """Journal de prompts : chaque appel à l'IA est enregistré (prompts complets, réglages, sortie)."""
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    pdir = outdir / "prompts"
+    pdir.mkdir(parents=True, exist_ok=True)
+    base = f"{stamp}_{PROMPT_VERSION}_{re.sub(r'[^A-Za-z0-9.-]+', '_', model)}{suffix}"
+    files = {"systeme": f"prompts/{base}_systeme.txt",
+             "utilisateur": f"prompts/{base}_utilisateur.txt",
+             "sortie": f"prompts/{base}_sortie.txt"}
+    (outdir / files["systeme"]).write_text(SYSTEM_PROMPT)
+    (outdir / files["utilisateur"]).write_text(user_prompt)
+    (outdir / files["sortie"]).write_text(raw)
+    entry = {
+        "date": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "version_prompt": PROMPT_VERSION,
+        "fournisseur": provider,
+        "modele": model,
+        "reglages": ({"temperature": 0.2, "seed": 42, "num_ctx": 8192, "num_gpu": 0,
+                      "format": "schéma JSON imposé"} if provider == "ollama"
+                     else {"temperature": 0.2, "format": "JSON (schéma dans le prompt)"}),
+        "fichiers": files,
+        "duree_s": duration,
+        **stats,
+    }
+    with open(outdir / "journal_prompts.jsonl", "a", encoding="utf-8") as f:
+        f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+
+
 def main():
     load_env()
     parser = argparse.ArgumentParser(description="Rapport de performance rédigé par IA")
@@ -224,6 +255,7 @@ def main():
     parser.add_argument("--bottlenecks-v1", default="results/v1/bottlenecks.json")
     parser.add_argument("--bottlenecks-v2", default="results/v2/bottlenecks.json")
     parser.add_argument("--outdir", default="reports")
+    parser.add_argument("--suffix", default="", help="Suffixe des fichiers produits, ex. _run2 (évite d'écraser un rapport)")
     args = parser.parse_args()
 
     model = args.model or (os.getenv("OLLAMA_MODEL", "qwen2.5:3b") if args.provider == "ollama"
@@ -250,8 +282,9 @@ def main():
     caller = call_ollama if args.provider == "ollama" else call_gemini
     raw, stats = caller(model, SYSTEM_PROMPT, user_prompt, schema)
     duration = round(time.time() - t0, 1)
+    log_prompt(outdir, args.provider, model, user_prompt, raw, stats, duration, args.suffix)
 
-    slug = re.sub(r"[^A-Za-z0-9.-]+", "_", f"{args.provider}_{model}")
+    slug = re.sub(r"[^A-Za-z0-9.-]+", "_", f"{args.provider}_{model}") + args.suffix
     try:
         report = json.loads(raw)
     except json.JSONDecodeError:
