@@ -1,8 +1,8 @@
 {
   "rapport_ia": "reports/rapport_ia_ollama_qwen2.5_3b.json",
   "modele": "ollama / qwen2.5:3b",
-  "validateur": "yessmine",
-  "debut": "2026-11-04 17:15",
+  "validateur": "yessmine , maissa",
+  "debut": "2026-11-10 23:58",
   "conclusions": {
     "01_Shop_Catalogue": {
       "ia": {
@@ -22,19 +22,240 @@
         "endpoint": "01_Shop_Catalogue",
         "classification": "AMELIORATION",
         "est_goulot": false,
-        "cause_racine": "aucune",
-        "justification": "Les constats de contention indiquent que 02_Recherche est responsable du ralentissement, ce qui justifie la régression induite. Les temps de latence ont diminué significativement.",
+        "cause_racine": "propre code",
+        "justification": "Régression forte due au code de la recherche : médiane de 7 à 21 ms (+200 %), p90 de 12 à 40 ms, IC95 du p90 [185,7 ; 263,6], delta de Cliff 0,962 (presque toutes les requêtes ralentissent). En v2, elle devient la principale source de contention CPU pour la fiche produit et le Shop.",
         "chiffres_cites": [
           "delta_p50_pct: -28.6%",
           "delta_p90_pct: -11.6%"
         ],
         "confiance": "faible"
       },
-      "commentaire": "Cause « aucune » incorrecte : l’amélioration vient du changement de l’endpoint lui-même (p50 35 → 25 ms, −28,6 %). La justification de l’IA parlait à tort d’un ralentissement et d’une régression induite, en contradiction avec sa propre classification."
+      "commentaire": "Cause « aucune » incorrecte : l'amélioration vient du code de l'endpoint. La justification de l'IA parlait d'un ralentissement et d'une régression induite, en contradiction avec sa propre classification."
+    },
+    "02_Recherche": {
+      "ia": {
+        "endpoint": "02_Recherche",
+        "classification": "REGRESSION",
+        "est_goulot": false,
+        "cause_racine": "aucune",
+        "justification": "Les constats de contention indiquent que 01_Shop_Catalogue est responsable du ralentissement, ce qui justifie la régression induite. Les temps de latence ont augmenté significativement.",
+        "chiffres_cites": [
+          "delta_p50_pct: 200%",
+          "delta_p90_pct: 233%"
+        ],
+        "confiance": "faible"
+      },
+      "statut": "corrigee",
+      "final": {
+        "endpoint": "02_Recherche",
+        "classification": "REGRESSION",
+        "est_goulot": false,
+        "cause_racine": "propre code",
+        "justification": "Régression forte due au code de la recherche : médiane de 7 à 21 ms (+200 %), p90 de 12 à 40 ms, IC95 du p90 [185,7 ; 263,6], delta de Cliff 0,962 (presque toutes les requêtes ralentissent). En v2, elle devient la principale source de contention CPU pour la fiche produit et le Shop.",
+        "chiffres_cites": [
+          "delta_p50_pct: 200%",
+          "delta_p90_pct: 233%"
+        ],
+        "confiance": "faible"
+      },
+      "commentaire": "Cause « aucune » incorrecte. L'IA attribuait le ralentissement au Shop par contention ; cette contention n'apparaît qu'en v2 et ne peut pas expliquer un triplement du temps de réponse."
+    },
+    "03_Fiche_Produit": {
+      "ia": {
+        "endpoint": "03_Fiche_Produit",
+        "classification": "REGRESSION",
+        "est_goulot": false,
+        "cause_racine": "aucune",
+        "justification": "Les constats de contention indiquent que 01_Shop_Catalogue et 02_Recherche sont responsables du ralentissement, ce qui justifie la régression induite. Les temps de latence ont augmenté significativement.",
+        "chiffres_cites": [
+          "delta_p50_pct: 12.5%",
+          "delta_p90_pct: 40%"
+        ],
+        "confiance": "faible"
+      },
+      "statut": "corrigee",
+      "final": {
+        "endpoint": "03_Fiche_Produit",
+        "classification": "REGRESSION_INDUITE",
+        "est_goulot": false,
+        "cause_racine": "02_Recherche",
+        "justification": "Régression induite : le code de la fiche n'a pas changé, mais son p90 passe de 15 à 21 ms (+40 %, IC95 [25,0 ; 53,3]). Les fiches démarrées pendant une recherche passent de 6,2 % à 21,5 %, avec une médiane de 8 à 18 ms (x2,25) dans ce cas.",
+        "chiffres_cites": [
+          "delta_p50_pct: 12.5%",
+          "delta_p90_pct: 40%"
+        ],
+        "confiance": "faible"
+      },
+      "commentaire": "Classification REGRESSION et cause « aucune » incorrectes : les constats de contention montrent que la cause est la régression de 02_Recherche, pas le code de la fiche."
+    },
+    "04_Commande": {
+      "ia": {
+        "endpoint": "04_Commande",
+        "classification": "REGRESSION_PROBABLE",
+        "est_goulot": false,
+        "cause_racine": "aucune",
+        "justification": "Les constats de contention indiquent que 01_Shop_Catalogue et 02_Recherche sont responsables du ralentissement, ce qui justifie la régression induite. Les taux d'erreurs ont augmenté significativement.",
+        "chiffres_cites": [
+          "delta_p50_pct: 5.1%",
+          "delta_p90_pct: 3%"
+        ],
+        "confiance": "faible"
+      },
+      "statut": "corrigee",
+      "final": {
+        "endpoint": "04_Commande",
+        "classification": "REGRESSION_PROBABLE",
+        "est_goulot": false,
+        "cause_racine": "propre code",
+        "justification": "Régression probable des erreurs : 4 erreurs sur 396 (1,01 %) en v1 contre 13 sur 396 (3,28 %) en v2, test de Fisher p = 0,047. La preuve reste faible avec 396 commandes et doit être confirmée par un test plus long. La latence est stable (médiane +5,1 %).",
+        "chiffres_cites": [
+          "delta_p50_pct: 5.1%",
+          "delta_p90_pct: 3%"
+        ],
+        "confiance": "faible"
+      },
+      "commentaire": "Cause « aucune » incorrecte et justification fausse : l'IA évoquait une contention avec le Shop et la recherche, absente des données pour cet endpoint. La régression porte sur les erreurs, pas sur la latence."
+    },
+    "05_Rapport_Ventes": {
+      "ia": {
+        "endpoint": "05_Rapport_Ventes",
+        "classification": "NON_CONCLUANT",
+        "est_goulot": true,
+        "cause_racine": "aucune",
+        "justification": "Les constats de contention indiquent que 01_Shop_Catalogue et 02_Recherche sont responsables du ralentissement, ce qui justifie la régression induite. Les taux d'erreurs ont augmenté significativement.",
+        "chiffres_cites": [
+          "delta_p50_pct: 0.5%",
+          "delta_p90_pct: 266%"
+        ],
+        "confiance": "faible"
+      },
+      "statut": "corrigee",
+      "final": {
+        "endpoint": "05_Rapport_Ventes",
+        "classification": "NON_CONCLUANT",
+        "est_goulot": true,
+        "cause_racine": "aucune",
+        "justification": "Aucune régression démontrée : médiane stable (303 à 304,5 ms), IC95 du p90 [-48,6 ; 373,1] trop large pour conclure, écart dû à la proportion de pics (6,5 % puis 10,7 %). C'est un goulot permanent : p95 de 1263 ms en v1 et 1541 ms en v2, au-dessus du SLA de 500 ms.",
+        "chiffres_cites": [
+          "delta_p50_pct: 0.5%",
+          "delta_p90_pct: 266%"
+        ],
+        "confiance": "faible"
+      },
+      "commentaire": "Classification correcte mais justification fausse : l'IA affirmait une hausse des erreurs alors qu'il y a 0 erreur dans les deux versions, et une contention qui n'existe pas pour cet endpoint."
     }
   },
-  "goulots": [],
-  "goulots_ajoutes": [],
-  "recommandations": [],
-  "resume": null
+  "goulots": [
+    {
+      "ia": {
+        "endpoint": "01_Shop_Catalogue",
+        "explication": "Temps de réponse cumulé élevé (32.1%) et comportement irrégulier (PICS) lorsqu'il est en contention avec d'autres endpoints."
+      },
+      "final": {
+        "endpoint": "01_Shop_Catalogue",
+        "explication": "32,1 % du temps de réponse cumulé en v1 (réponse de 100 Ko, 500 produits par appel) et source de contention CPU pour la fiche produit. Aucun pic constaté."
+      },
+      "statut": "corrigee",
+      "commentaire": "L'IA lui attribuait des pics (PICS) : 0 % de pics dans les données."
+    },
+    {
+      "ia": {
+        "endpoint": "02_Recherche",
+        "explication": "Temps de réponse cumulé élevé (68.9%) et comportement irrégulier (PICS) lorsqu'elle est en contention avec d'autres endpoints."
+      },
+      "final": {
+        "endpoint": "02_Recherche",
+        "explication": "Temps de réponse cumulé élevé (68.9%) et comportement irrégulier (PICS) lorsqu'elle est en contention avec d'autres endpoints."
+      },
+      "statut": "rejetee",
+      "commentaire": "Chiffre inventé : 68,9 % n'existe pas dans les données (valeur réelle 19,9 % en v2) ; aucun pic constaté. Son rôle de cause de contention est déjà décrit dans sa conclusion."
+    }
+  ],
+  "goulots_ajoutes": [
+    {
+      "endpoint": "05_Rapport_Ventes",
+      "explication": "Seul endpoint hors SLA : p95 de 1263 ms (v1) et 1541 ms (v2) pour un objectif de 500 ms, environ 30 % du temps cumulé, pics sur 6,5 à 10,7 % des requêtes. Il attend sans calculer et ne ralentit pas les autres endpoints.",
+      "statut": "ajoutee"
+    }
+  ],
+  "recommandations": [
+    {
+      "ia": {
+        "action": "Amélioration des performances de l'endpoint 01_Shop_Catalogue",
+        "priorite": "haute",
+        "endpoint": "01_Shop_Catalogue"
+      },
+      "final": {
+        "action": "Paginer le catalogue côté serveur (12 produits par page au lieu de 500) et mettre en cache la réponse JSON, pour réduire la taille des réponses et la contention CPU.",
+        "priorite": "moyenne",
+        "endpoint": "01_Shop_Catalogue"
+      },
+      "statut": "corrigee",
+      "commentaire": "Recommandation trop vague : elle ne disait pas quoi faire."
+    },
+    {
+      "ia": {
+        "action": "Élimination du comportement irrégulier (PICS) sur les endpoints 01_Shop_Catalogue et 02_Recherche",
+        "priorite": "moyenne",
+        "endpoint": "aucun"
+      },
+      "final": {
+        "action": "Élimination du comportement irrégulier (PICS) sur les endpoints 01_Shop_Catalogue et 02_Recherche",
+        "priorite": "moyenne",
+        "endpoint": "aucun"
+      },
+      "statut": "rejetee",
+      "commentaire": "Fondée sur des pics inexistants : le Shop et la recherche n'ont pas de pics dans les données."
+    },
+    {
+      "ia": {
+        "action": "Amélioration des performances de l'endpoint 04_Commande",
+        "priorite": "moyenne",
+        "endpoint": "04_Commande"
+      },
+      "final": {
+        "action": "Analyser les erreurs 500 de la v2 (accès à la base de données) et confirmer la régression par un test de 10 minutes avant de livrer.",
+        "priorite": "haute",
+        "endpoint": "04_Commande"
+      },
+      "statut": "corrigee",
+      "commentaire": "Recommandation trop vague, et le problème est un taux d'erreurs, pas la vitesse."
+    },
+    {
+      "ia": null,
+      "statut": "ajoutee",
+      "commentaire": "",
+      "final": {
+        "action": "Revenir à l'ancien algorithme de recherche, ou l'optimiser, avant de livrer la v2.",
+        "endpoint": "02_Recherche",
+        "priorite": "haute"
+      }
+    },
+    {
+      "ia": null,
+      "statut": "ajoutee",
+      "commentaire": "",
+      "final": {
+        "action": "Rendre le rapport asynchrone ou le mettre en cache pour respecter le SLA de 500 ms.",
+        "endpoint": "05_Rapport_Ventes",
+        "priorite": "haute"
+      }
+    },
+    {
+      "ia": null,
+      "statut": "ajoutee",
+      "commentaire": "",
+      "final": {
+        "action": "Lancer plusieurs processus (uvicorn --workers 4) pour supprimer la contention CPU, puis vérifier par un nouveau test.",
+        "endpoint": "API (tous)",
+        "priorite": "moyenne"
+      }
+    }
+  ],
+  "resume": {
+    "ia": "Les tests de charge ont révélé divers comportements pour chaque endpoint examiné. Les conclusions sont présentées par endpoints avec leurs verdicts statistiques, constats, causes racines et recommandations.",
+    "final": "La v2 améliore le catalogue (médiane -28,6 %) mais introduit deux régressions : la recherche est trois fois plus lente (médiane de 7 à 21 ms) et les commandes produisent plus d'erreurs (1,01 % à 3,28 %, preuve faible). La fiche produit ralentit aussi (p90 +40 %), sans changement de son code, à cause de la contention CPU avec la recherche. Le rapport des ventes reste le principal goulot, hors SLA dans les deux versions. Recommandation : ne pas livrer la v2 en l'état.",
+    "statut": "corrigee"
+  },
+  "fin": "2026-11-11 00:06"
 }
