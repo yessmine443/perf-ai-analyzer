@@ -1,9 +1,6 @@
 # perf-ai-analyzer — Sujet 11 : analyse des résultats de performance et détection de régressions par IA
 
-Projet de test logiciel assisté par l'IA — 3ᵉ année Génie Informatique, ENIS.
-Auteurs : [Nom 1], [Nom 2].
-
-## En bref
+Projet de test logiciel assisté par l'IA .
 
 Une chaîne complète qui :
 
