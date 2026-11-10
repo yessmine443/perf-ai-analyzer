@@ -3,7 +3,9 @@ name: Performance - détection de régressions
 on:
   push:
     branches: [master, main]
+    paths-ignore: ['**.md', 'docs/**', 'reports/**', '.gitignore']
   pull_request:
+    paths-ignore: ['**.md', 'docs/**', 'reports/**', '.gitignore']
   workflow_dispatch:
     inputs:
       candidate:
