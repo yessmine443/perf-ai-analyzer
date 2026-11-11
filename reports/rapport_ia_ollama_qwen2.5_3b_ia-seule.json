@@ -1,0 +1,107 @@
+{
+  "meta": {
+    "fournisseur": "ollama",
+    "modele": "qwen2.5:3b",
+    "mode": "ia-seule",
+    "version_prompt": "ia-seule-v1",
+    "date": "2026-11-11 01:03",
+    "duree_s": 358.5,
+    "stats": {
+      "tokens_entree": 4401,
+      "tokens_sortie": 1372,
+      "duree_modele_s": 358.5
+    }
+  },
+  "rapport": {
+    "resume_executif": "Les tests montrent que l'API e-commerce a subi des changements dans ses performances après la mise en place de version v2. Les conclusions par endpoint indiquent qu'il y a eu une amélioration pour certains endpoints, mais également des régressions pour d'autres.",
+    "conclusions": [
+      {
+        "endpoint": "01_Shop_Catalogue",
+        "classification": "AMELIORATION_PROBABLE",
+        "est_goulot": false,
+        "cause_racine": "propre code",
+        "justification": "La part de l'endpoint dans le temps cumulé a diminué, et les latences ont régressé. Les données de contention indiquent que la cause probable est un autre endpoint (02_Recherche). La p95 des latences a baissé de 47 à 43 ms, ce qui est significatif.",
+        "chiffres_cites": [
+          "p95_v1: 47.0",
+          "p95_v2: 43.0"
+        ],
+        "confiance": "faible"
+      },
+      {
+        "endpoint": "02_Recherche",
+        "classification": "REGRESSION_INDUITE",
+        "est_goulot": false,
+        "cause_racine": "propre code",
+        "justification": "La part de l'endpoint dans le temps cumulé a augmenté, et les latences ont régressé. Les données de contention indiquent que la cause probable est un autre endpoint (01_Shop_Catalogue). La p95 des latences a baissé de 29.8 à 48 ms.",
+        "chiffres_cites": [
+          "p95_v1: 29.8",
+          "p95_v2: 48.0"
+        ],
+        "confiance": "faible"
+      },
+      {
+        "endpoint": "03_Fiche_Produit",
+        "classification": "AMELIORATION_PROBABLE",
+        "est_goulot": false,
+        "cause_racine": "propre code",
+        "justification": "La part de l'endpoint dans le temps cumulé a diminué, et les latences ont amélioré. Les données de contention indiquent que la cause probable est un autre endpoint (01_Shop_Catalogue). La p95 des latences a baissé de 28 à 28 ms.",
+        "chiffres_cites": [
+          "p95_v1: 28.0",
+          "p95_v2: 28.0"
+        ],
+        "confiance": "faible"
+      },
+      {
+        "endpoint": "04_Commande",
+        "classification": "AMELIORATION_PROBABLE",
+        "est_goulot": false,
+        "cause_racine": "propre code",
+        "justification": "La part de l'endpoint dans le temps cumulé a diminué, et les latences ont amélioré. Les données de contention indiquent que la cause probable est un autre endpoint (01_Shop_Catalogue). La p95 des latences a baissé de 113.1 à 109 ms.",
+        "chiffres_cites": [
+          "p95_v1: 113.1",
+          "p95_v2: 109.0"
+        ],
+        "confiance": "faible"
+      },
+      {
+        "endpoint": "05_Rapport_Ventes",
+        "classification": "STABLE",
+        "est_goulot": false,
+        "cause_racine": "propre code",
+        "justification": "La part de l'endpoint dans le temps cumulé est restée stable, et les latences ont été stables. Les données de contention indiquent que la cause probable n'est pas claire.",
+        "chiffres_cites": [
+          "p95_v1: 1709.0",
+          "p95_v2: 1818.2"
+        ],
+        "confiance": "faible"
+      }
+    ],
+    "goulots_principaux": [
+      {
+        "endpoint": "04_Commande",
+        "explication": "Le goulot semble être causé par la charge sur l'endpoint 01_Shop_Catalogue, qui est responsable de beaucoup de latences élevées. Les données montrent que le temps cumulé de cet endpoint a augmenté significativement."
+      },
+      {
+        "endpoint": "02_Recherche",
+        "explication": "Le goulot semble être causé par la charge sur l'endpoint 01_Shop_Catalogue, qui est responsable de beaucoup de latences élevées. Les données montrent que le temps cumulé de cet endpoint a augmenté significativement."
+      }
+    ],
+    "recommandations": [
+      {
+        "action": "Évaluer la charge sur l'endpoint 01_Shop_Catalogue pour voir s'il est responsable des goulots observés.",
+        "priorite": "moyenne",
+        "endpoint": "01_Shop_Catalogue"
+      },
+      {
+        "action": "Continuer à surveiller les latences de l'endpoint 02_Recherche, car il semble être le principal responsable des goulots observés.",
+        "priorite": "moyenne",
+        "endpoint": "02_Recherche"
+      }
+    ],
+    "limites": [
+      "Les conclusions sont basées sur une analyse de données limitée et peuvent ne pas refléter la situation en temps réel. Les résultats doivent être confirmés par des tests statistiques.",
+      "La classification 'STABLE' pour l'endpoint 05_Rapport_Ventes est faiblement confiante, car les latences ont été stables mais le changement n'est pas significatif.",
+      "Les conclusions sur la cause probable des goulots sont basées sur une analyse de données limitée et peuvent ne pas refléter la situation en temps réel. Des tests supplémentaires pourraient être nécessaires."
+    ]
+  }
+}

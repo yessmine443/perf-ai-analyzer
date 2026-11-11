@@ -1,0 +1,397 @@
+Voici les mesures brutes des tests de performance (aucun verdict n'est fourni) :
+
+```json
+{
+ "contexte": {
+  "application": "API e-commerce (boutique Orebi) testée en version v1 puis v2",
+  "charge": "30 utilisateurs virtuels pendant 180 s, plus 2 administrateurs ; 30 s de montée en charge exclues",
+  "objectif_sla": "p95 <= 500 ms",
+  "unites": "temps en millisecondes, variations en pourcentage, taux d'erreurs en pourcentage"
+ },
+ "lecture_des_champs": {
+  "samples_v1 / samples_v2": "nombre de requêtes mesurées pour chaque version",
+  "time_share_pct": "part de l'endpoint dans le temps de réponse cumulé de tous les utilisateurs",
+  "spike_rate_pct": "pourcentage de requêtes plus lentes que 3 fois la médiane",
+  "contention_v1 / contention_v2": "pour chaque autre endpoint (cause) : pourcentage des requêtes démarrées pendant qu'il était en cours (exposition_pct), médiane sans et avec lui, et rapport des deux (ratio)"
+ },
+ "endpoints": {
+  "01_Shop_Catalogue": {
+   "latence_ms": {
+    "p50_v1": 35.0,
+    "p50_v2": 25.0,
+    "p90_v1": 43.0,
+    "p90_v2": 38.0,
+    "p95_v1": 47.0,
+    "p95_v2": 43.0,
+    "p99_v1": 57.8,
+    "p99_v2": 60.9
+   },
+   "erreurs_v1_vers_v2": {
+    "samples_v1": 1321,
+    "samples_v2": 1312,
+    "errors_v1": 0,
+    "errors_v2": 0,
+    "rate_v1_pct": 0.0,
+    "rate_v2_pct": 0.0
+   },
+   "profil_v1": {
+    "time_share_pct": 32.1,
+    "spike_rate_pct": 0.0
+   },
+   "profil_v2": {
+    "time_share_pct": 21.7,
+    "spike_rate_pct": 0.2
+   },
+   "contention_v1": [
+    {
+     "cause": "02_Recherche",
+     "exposition_pct": 7.0,
+     "mediane_sans_ms": 35.0,
+     "mediane_avec_ms": 38.0,
+     "ratio": 1.09
+    },
+    {
+     "cause": "03_Fiche_Produit",
+     "exposition_pct": 8.9,
+     "mediane_sans_ms": 35.0,
+     "mediane_avec_ms": 34.0,
+     "ratio": 0.97
+    },
+    {
+     "cause": "04_Commande",
+     "exposition_pct": 19.3,
+     "mediane_sans_ms": 35.0,
+     "mediane_avec_ms": 35.0,
+     "ratio": 1.0
+    },
+    {
+     "cause": "05_Rapport_Ventes",
+     "exposition_pct": 29.4,
+     "mediane_sans_ms": 35.0,
+     "mediane_avec_ms": 35.0,
+     "ratio": 1.0
+    }
+   ],
+   "contention_v2": [
+    {
+     "cause": "02_Recherche",
+     "exposition_pct": 18.8,
+     "mediane_sans_ms": 25.0,
+     "mediane_avec_ms": 32.0,
+     "ratio": 1.28
+    },
+    {
+     "cause": "03_Fiche_Produit",
+     "exposition_pct": 10.7,
+     "mediane_sans_ms": 25.0,
+     "mediane_avec_ms": 27.0,
+     "ratio": 1.08
+    },
+    {
+     "cause": "04_Commande",
+     "exposition_pct": 20.0,
+     "mediane_sans_ms": 25.0,
+     "mediane_avec_ms": 25.0,
+     "ratio": 1.0
+    },
+    {
+     "cause": "05_Rapport_Ventes",
+     "exposition_pct": 30.6,
+     "mediane_sans_ms": 25.0,
+     "mediane_avec_ms": 25.0,
+     "ratio": 1.0
+    }
+   ]
+  },
+  "02_Recherche": {
+   "latence_ms": {
+    "p50_v1": 7.0,
+    "p50_v2": 21.0,
+    "p90_v1": 12.0,
+    "p90_v2": 40.0,
+    "p95_v1": 17.0,
+    "p95_v2": 48.0,
+    "p99_v1": 29.8,
+    "p99_v2": 68.0
+   },
+   "erreurs_v1_vers_v2": {
+    "samples_v1": 1318,
+    "samples_v2": 1311,
+    "errors_v1": 0,
+    "errors_v2": 0,
+    "rate_v1_pct": 0.0,
+    "rate_v2_pct": 0.0
+   },
+   "profil_v1": {
+    "time_share_pct": 7.1,
+    "spike_rate_pct": 1.7
+   },
+   "profil_v2": {
+    "time_share_pct": 19.9,
+    "spike_rate_pct": 1.6
+   },
+   "contention_v1": [
+    {
+     "cause": "01_Shop_Catalogue",
+     "exposition_pct": 26.9,
+     "mediane_sans_ms": 7.0,
+     "mediane_avec_ms": 8.0,
+     "ratio": 1.14
+    },
+    {
+     "cause": "03_Fiche_Produit",
+     "exposition_pct": 8.7,
+     "mediane_sans_ms": 7.0,
+     "mediane_avec_ms": 7.0,
+     "ratio": 1.0
+    },
+    {
+     "cause": "04_Commande",
+     "exposition_pct": 21.5,
+     "mediane_sans_ms": 7.0,
+     "mediane_avec_ms": 7.0,
+     "ratio": 1.0
+    },
+    {
+     "cause": "05_Rapport_Ventes",
+     "exposition_pct": 29.1,
+     "mediane_sans_ms": 7.0,
+     "mediane_avec_ms": 7.0,
+     "ratio": 1.0
+    }
+   ],
+   "contention_v2": [
+    {
+     "cause": "01_Shop_Catalogue",
+     "exposition_pct": 20.9,
+     "mediane_sans_ms": 20.0,
+     "mediane_avec_ms": 32.0,
+     "ratio": 1.6
+    },
+    {
+     "cause": "03_Fiche_Produit",
+     "exposition_pct": 9.5,
+     "mediane_sans_ms": 20.0,
+     "mediane_avec_ms": 23.0,
+     "ratio": 1.15
+    },
+    {
+     "cause": "04_Commande",
+     "exposition_pct": 19.4,
+     "mediane_sans_ms": 21.0,
+     "mediane_avec_ms": 21.0,
+     "ratio": 1.0
+    },
+    {
+     "cause": "05_Rapport_Ventes",
+     "exposition_pct": 31.6,
+     "mediane_sans_ms": 21.0,
+     "mediane_avec_ms": 21.0,
+     "ratio": 1.0
+    }
+   ]
+  },
+  "03_Fiche_Produit": {
+   "latence_ms": {
+    "p50_v1": 8.0,
+    "p50_v2": 9.0,
+    "p90_v1": 15.0,
+    "p90_v2": 21.0,
+    "p95_v1": 19.0,
+    "p95_v2": 28.0,
+    "p99_v1": 28.0,
+    "p99_v2": 36.0
+   },
+   "erreurs_v1_vers_v2": {
+    "samples_v1": 1318,
+    "samples_v2": 1309,
+    "errors_v1": 0,
+    "errors_v2": 0,
+    "rate_v1_pct": 0.0,
+    "rate_v2_pct": 0.0
+   },
+   "profil_v1": {
+    "time_share_pct": 8.6,
+    "spike_rate_pct": 1.7
+   },
+   "profil_v2": {
+    "time_share_pct": 9.1,
+    "spike_rate_pct": 5.1
+   },
+   "contention_v1": [
+    {
+     "cause": "01_Shop_Catalogue",
+     "exposition_pct": 28.8,
+     "mediane_sans_ms": 8.0,
+     "mediane_avec_ms": 13.0,
+     "ratio": 1.62
+    },
+    {
+     "cause": "02_Recherche",
+     "exposition_pct": 6.2,
+     "mediane_sans_ms": 8.0,
+     "mediane_avec_ms": 11.0,
+     "ratio": 1.38
+    },
+    {
+     "cause": "04_Commande",
+     "exposition_pct": 18.5,
+     "mediane_sans_ms": 8.0,
+     "mediane_avec_ms": 8.0,
+     "ratio": 1.0
+    },
+    {
+     "cause": "05_Rapport_Ventes",
+     "exposition_pct": 30.7,
+     "mediane_sans_ms": 8.0,
+     "mediane_avec_ms": 8.0,
+     "ratio": 1.0
+    }
+   ],
+   "contention_v2": [
+    {
+     "cause": "01_Shop_Catalogue",
+     "exposition_pct": 23.7,
+     "mediane_sans_ms": 8.0,
+     "mediane_avec_ms": 16.0,
+     "ratio": 2.0
+    },
+    {
+     "cause": "02_Recherche",
+     "exposition_pct": 21.5,
+     "mediane_sans_ms": 8.0,
+     "mediane_avec_ms": 18.0,
+     "ratio": 2.25
+    },
+    {
+     "cause": "04_Commande",
+     "exposition_pct": 19.2,
+     "mediane_sans_ms": 9.0,
+     "mediane_avec_ms": 9.0,
+     "ratio": 1.0
+    },
+    {
+     "cause": "05_Rapport_Ventes",
+     "exposition_pct": 30.9,
+     "mediane_sans_ms": 9.0,
+     "mediane_avec_ms": 9.0,
+     "ratio": 1.0
+    }
+   ]
+  },
+  "04_Commande": {
+   "latence_ms": {
+    "p50_v1": 79.0,
+    "p50_v2": 83.0,
+    "p90_v1": 100.0,
+    "p90_v2": 103.0,
+    "p95_v1": 103.0,
+    "p95_v2": 109.0,
+    "p99_v1": 113.1,
+    "p99_v2": 119.0
+   },
+   "erreurs_v1_vers_v2": {
+    "samples_v1": 396,
+    "samples_v2": 396,
+    "errors_v1": 4,
+    "errors_v2": 13,
+    "rate_v1_pct": 1.01,
+    "rate_v2_pct": 3.28
+   },
+   "profil_v1": {
+    "time_share_pct": 21.2,
+    "spike_rate_pct": 0.0
+   },
+   "profil_v2": {
+    "time_share_pct": 18.8,
+    "spike_rate_pct": 0.0
+   },
+   "contention_v1": [
+    {
+     "cause": "01_Shop_Catalogue",
+     "exposition_pct": 28.3,
+     "mediane_sans_ms": 79.0,
+     "mediane_avec_ms": 82.5,
+     "ratio": 1.04
+    },
+    {
+     "cause": "02_Recherche",
+     "exposition_pct": 7.8,
+     "mediane_sans_ms": 79.0,
+     "mediane_avec_ms": 90.0,
+     "ratio": 1.14
+    },
+    {
+     "cause": "05_Rapport_Ventes",
+     "exposition_pct": 30.6,
+     "mediane_sans_ms": 79.0,
+     "mediane_avec_ms": 82.0,
+     "ratio": 1.04
+    }
+   ],
+   "contention_v2": [
+    {
+     "cause": "01_Shop_Catalogue",
+     "exposition_pct": 22.2,
+     "mediane_sans_ms": 82.5,
+     "mediane_avec_ms": 85.0,
+     "ratio": 1.03
+    },
+    {
+     "cause": "02_Recherche",
+     "exposition_pct": 21.5,
+     "mediane_sans_ms": 82.0,
+     "mediane_avec_ms": 86.0,
+     "ratio": 1.05
+    },
+    {
+     "cause": "03_Fiche_Produit",
+     "exposition_pct": 10.4,
+     "mediane_sans_ms": 83.0,
+     "mediane_avec_ms": 83.0,
+     "ratio": 1.0
+    },
+    {
+     "cause": "05_Rapport_Ventes",
+     "exposition_pct": 27.8,
+     "mediane_sans_ms": 82.0,
+     "mediane_avec_ms": 85.0,
+     "ratio": 1.04
+    }
+   ]
+  },
+  "05_Rapport_Ventes": {
+   "latence_ms": {
+    "p50_v1": 303.0,
+    "p50_v2": 304.5,
+    "p90_v1": 313.5,
+    "p90_v2": 1148.1,
+    "p95_v1": 1263.2,
+    "p95_v2": 1541.2,
+    "p99_v1": 1709.0,
+    "p99_v2": 1818.2
+   },
+   "erreurs_v1_vers_v2": {
+    "samples_v1": 124,
+    "samples_v2": 122,
+    "errors_v1": 0,
+    "errors_v2": 0,
+    "rate_v1_pct": 0.0,
+    "rate_v2_pct": 0.0
+   },
+   "profil_v1": {
+    "time_share_pct": 30.9,
+    "spike_rate_pct": 6.5
+   },
+   "profil_v2": {
+    "time_share_pct": 30.4,
+    "spike_rate_pct": 10.7
+   },
+   "contention_v1": [],
+   "contention_v2": []
+  }
+ }
+}
+```
+
+Rédige le rapport : une conclusion par endpoint (les 5), les goulots principaux, des recommandations concrètes et les limites.

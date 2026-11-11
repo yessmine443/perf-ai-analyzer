@@ -55,6 +55,7 @@ def main():
     parser.add_argument("rapport", help="reports/rapport_ia_*.json")
     parser.add_argument("--digest", default="reports/digest.json")
     parser.add_argument("--grille", default="docs/grille_attendue.json")
+    parser.add_argument("--comparison", default="results/comparison.json")
     parser.add_argument("--out", help="Fichier JSON de sortie")
     args = parser.parse_args()
 
@@ -63,6 +64,7 @@ def main():
     digest = json.loads(Path(args.digest).read_text())
     grille = json.loads(Path(args.grille).read_text())
     known = set(extract_numbers(json.dumps(digest, ensure_ascii=False)))
+    stat_verdicts = {k: e["verdict"] for k, e in json.loads(Path(args.comparison).read_text())["endpoints"].items()}
 
     results, score, max_score, copies, hallucinations = {}, 0.0, 0, 0, []
     for c in report["conclusions"]:
@@ -88,7 +90,7 @@ def main():
         score += 1 if cause_ok else 0
         max_score += 1
 
-        if c["classification"] == ep["verdict_statistique"]:
+        if c["classification"] == stat_verdicts.get(label):
             copies += 1
 
         cited_text = c["justification"] + " " + " ".join(c["chiffres_cites"])
