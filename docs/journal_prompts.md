@@ -143,6 +143,46 @@ Score 6 / 13 (46,2 %), dont 3 points dus à la cause « propre code » mise pour
 
 **Décision.** Les règles de cause racine et de goulot restent appliquées par Python (`bottlenecks.py`, `regression.py`) ; l'IA est limitée à la rédaction, sous validation humaine.
 
+## Prompt v3 — Raisonnement en étapes, données pré-jointes, exemples
+
+**Objectif.** Faire appliquer par le modèle les règles de cause racine et de goulot, que la v2 ignorait.
+
+**Diagnostic de la v2.** Pour choisir une cause, le modèle devait, en une seule fois, lire son verdict, trouver le nom d'un endpoint dans une phrase, chercher le verdict de cet endpoint ailleurs dans les données et combiner deux conditions. Il sautait ce raisonnement et mettait une valeur unique (« propre code »).
+
+**Ce qui change par rapport à la v2.**
+
+| Technique | Mise en œuvre |
+|---|---|
+| Raisonnement en étapes obligatoires | Le schéma JSON impose 4 champs avant la décision : verdict recopié, « est-ce une régression ? », endpoints en contention qui ont régressé, types de constats |
+| Données pré-jointes | Python fournit chaque contention avec le verdict de l'endpoint responsable, et la liste des types de constats |
+| Règles ordonnées | A, B, C : la première règle vraie l'emporte |
+| Exemples (few-shot) | Trois exemples sur des endpoints fictifs, couvrant la régression induite, l'amélioration avec contention et le goulot sans régression |
+| Synthèse | Python fournit la liste exacte des goulots marqués ; consigne « ni plus ni moins » |
+
+**Biais déclaré.** Les exemples couvrent les cas où la v2 a échoué, et Python prépare une partie du travail : le modèle devient l'exécutant d'une procédure écrite par nous.
+
+**Prévisions écrites avant l'exécution.** Causes et goulots corrects pour la plupart des endpoints, score nettement supérieur à 73 %, temps plus long.
+
+**Résultat (3 exécutions).** 10 / 13 (76,9 %) les trois fois ; 0 chiffre inventé ; 0 contradiction ; goulot hors SLA listé 2 fois sur 3 ; environ 9 200 tokens en entrée par rapport (2,5 fois la v1).
+
+| Endpoint | Décision (identique aux 3 exécutions) | Juste ? |
+|---|---|---|
+| 01_Shop_Catalogue | AMELIORATION, propre code | Oui (mais types de constats mal recopiés : SLA_DEPASSE au lieu de TEMPS_DOMINANT) |
+| 02_Recherche | REGRESSION_INDUITE, cause 01_Shop_Catalogue | Non : le Shop, en amélioration, n'aurait pas dû passer le filtre de l'étape 3 |
+| 03_Fiche_Produit | REGRESSION_INDUITE, cause 02_Recherche ; goulot vrai | Cause juste (première fois) ; goulot faux, avec une justification qui invente un constat SLA_DEPASSE |
+| 04_Commande | REGRESSION_PROBABLE, propre code | Oui |
+| 05_Rapport_Ventes | NON_CONCLUANT, aucune ; goulot vrai | Oui (première fois) |
+
+**Observations.**
+
+- Les règles A, B, C sont appliquées de façon cohérente avec les étapes écrites : le problème de la v2 est résolu.
+- Les erreurs se déplacent vers les opérations les plus simples (recopier une liste, filtrer deux éléments) et elles sont systématiques.
+- Une justification peut contredire les étapes que le modèle vient d'écrire (hallucination de raisonnement).
+- Le champ chiffres_cites contient des noms de verdicts au lieu de chiffres ; le validateur ne le pénalise pas.
+- La synthèse a omis une fois un goulot de la liste fournie, malgré la consigne « ni plus ni moins ».
+
+**Décision.** La v3 est la meilleure version du prompt, mais les opérations où elle se trompe sont triviales en Python : les décisions (cause, goulot, classification) restent dans le code.
+
 ## Répétabilité (3 exécutions par prompt)
 
 | Prompt | Score moyen | Minimum – maximum | Observation |
