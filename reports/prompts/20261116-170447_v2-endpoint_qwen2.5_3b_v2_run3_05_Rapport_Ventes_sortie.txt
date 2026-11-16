@@ -1,0 +1,12 @@
+{
+  "endpoint": "05_Rapport_Ventes",
+  "classification": "NON_CONCLUANT",
+  "est_goulot": false,
+  "cause_racine": "propre code",
+  "justification": "L'endpoint a régressé en v2 (p95 de 1541.2 ms vs 304.5 ms en v1) et ses constats contiennent une contention avec l'endpoint 01_Shop_Catalogue, dont le verdict statistique est une régression. Cependant, la preuve statistique pour cette régression induite n'est pas fiable (verdict NON_CONCLUANT). La cause racine est donc attribuée au code propre de cet endpoint.",
+  "chiffres_cites": [
+    "1541.2",
+    "304.5"
+  ],
+  "confiance": "faible"
+}

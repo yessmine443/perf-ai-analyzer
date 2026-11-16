@@ -1,0 +1,126 @@
+Voici les conclusions par endpoint et les profils de la version v2 :
+
+```json
+{
+ "contexte": {
+  "application": "API e-commerce (boutique Orebi) testée en version v1 puis v2",
+  "charge": "30 utilisateurs virtuels pendant 180 s, plus 2 administrateurs ; 30 s de montée en charge exclues",
+  "objectif_sla": "p95 <= 500 ms",
+  "unites": "temps en millisecondes, variations en pourcentage, taux d'erreurs en pourcentage"
+ },
+ "conclusions": [
+  {
+   "endpoint": "01_Shop_Catalogue",
+   "classification": "AMELIORATION",
+   "est_goulot": false,
+   "cause_racine": "propre code",
+   "justification": "L'endpoint a réduit son temps de latence et ses taux d'erreurs sont restés stables. Ses constats indiquent une contention avec l'endpoint 02_Recherche, mais le verdict statistique pour cet endpoint est une regression ce qui ne permet pas de conclure sur la cause racine de l'amélioration de l'endpoint 01_Shop_Catalogue.",
+   "chiffres_cites": [
+    "-28.6",
+    "-7.1"
+   ],
+   "confiance": "faible"
+  },
+  {
+   "endpoint": "02_Recherche",
+   "classification": "REGRESSION",
+   "est_goulot": false,
+   "cause_racine": "propre code",
+   "justification": "L'endpoint a ralenti en v2 et ses constats contiennent une contention avec l'endpoint 01_Shop_Catalogue, dont le verdict statistique est une régression. Donc, la cause probable est l'endpoint lui-même (REGRESSION_INDUITE). L'endpoint n'a pas été identifié comme un goulot d'étranglement et il n'y a aucune amélioration démontrée pour expliquer son ralentissement.",
+   "chiffres_cites": [
+    "20.9 %"
+   ],
+   "confiance": "faible"
+  },
+  {
+   "endpoint": "03_Fiche_Produit",
+   "classification": "REGRESSION",
+   "est_goulot": false,
+   "cause_racine": "propre code",
+   "justification": "L'endpoint a ralenti en v2 et ses constats contiennent une contention avec l'endpoint 01_Shop_Catalogue, dont le verdict statistique est une régression. Donc, la cause probable est due au propre code de cet endpoint (03_Fiche_Produit). Les autres endpoints ne sont pas impliqués dans cette conclusion.",
+   "chiffres_cites": [
+    "23.7 %"
+   ],
+   "confiance": "faible"
+  },
+  {
+   "endpoint": "04_Commande",
+   "classification": "REGRESSION_PROBABLE",
+   "est_goulot": false,
+   "cause_racine": "propre code",
+   "justification": "L'endpoint a régressé (STABLE en v1, REGRESSION_PROBABLE en v2) et il n'y a pas de constat de contention avec un autre endpoint. De plus, les verdicts statistiques des autres endpoints indiquent une amélioration ou une regression, ce qui ne permet pas d'attribuer la régression à l'endpoint lui-même.",
+   "chiffres_cites": [
+    "3.28"
+   ],
+   "confiance": "faible"
+  },
+  {
+   "endpoint": "05_Rapport_Ventes",
+   "classification": "NON_CONCLUANT",
+   "est_goulot": false,
+   "cause_racine": "propre code",
+   "justification": "L'endpoint a régressé en v2 (p95 de 1541.2 ms vs 304.5 ms en v1) et ses constats contiennent une contention avec l'endpoint 01_Shop_Catalogue, dont le verdict statistique est une régression. Cependant, la preuve statistique pour cette régression induite n'est pas fiable (verdict NON_CONCLUANT). La cause racine est donc attribuée au code propre de cet endpoint.",
+   "chiffres_cites": [
+    "1541.2",
+    "304.5"
+   ],
+   "confiance": "faible"
+  }
+ ],
+ "profils_v2": {
+  "01_Shop_Catalogue": {
+   "p95_ms": 43.0,
+   "time_share_pct": 21.7,
+   "spike_rate_pct": 0.2,
+   "error_rate_pct": 0.0
+  },
+  "02_Recherche": {
+   "p95_ms": 48.0,
+   "time_share_pct": 19.9,
+   "spike_rate_pct": 1.6,
+   "error_rate_pct": 0.0
+  },
+  "03_Fiche_Produit": {
+   "p95_ms": 28.0,
+   "time_share_pct": 9.1,
+   "spike_rate_pct": 5.1,
+   "error_rate_pct": 0.0
+  },
+  "04_Commande": {
+   "p95_ms": 109.0,
+   "time_share_pct": 18.8,
+   "spike_rate_pct": 0.0,
+   "error_rate_pct": 3.28
+  },
+  "05_Rapport_Ventes": {
+   "p95_ms": 1541.2,
+   "time_share_pct": 30.4,
+   "spike_rate_pct": 10.7,
+   "error_rate_pct": 0.0
+  }
+ },
+ "constats_v2": {
+  "01_Shop_Catalogue": [
+   "[CONTENTION] ralentit quand 02_Recherche est en cours : médiane 32.0 ms au lieu de 25.0 ms (x1.28), situation rencontrée par 18.8 % de ses requêtes"
+  ],
+  "02_Recherche": [
+   "[CONTENTION] ralentit quand 01_Shop_Catalogue est en cours : médiane 32.0 ms au lieu de 20.0 ms (x1.6), situation rencontrée par 20.9 % de ses requêtes"
+  ],
+  "03_Fiche_Produit": [
+   "[PICS] 5.1 % des requêtes dépassent 3 x la médiane (9.0 ms) : comportement irrégulier, probablement deux régimes",
+   "[CONTENTION] ralentit quand 01_Shop_Catalogue est en cours : médiane 16.0 ms au lieu de 8.0 ms (x2.0), situation rencontrée par 23.7 % de ses requêtes",
+   "[CONTENTION] ralentit quand 02_Recherche est en cours : médiane 18.0 ms au lieu de 8.0 ms (x2.25), situation rencontrée par 21.5 % de ses requêtes"
+  ],
+  "04_Commande": [
+   "[ERREURS] taux d'erreurs de 3.28 %"
+  ],
+  "05_Rapport_Ventes": [
+   "[SLA_DEPASSE] p95 = 1541.2 ms, au-dessus de l'objectif de 500 ms",
+   "[TEMPS_DOMINANT] 30.4 % du temps de réponse cumulé de tous les utilisateurs",
+   "[PICS] 10.7 % des requêtes dépassent 3 x la médiane (304.5 ms) : comportement irrégulier, probablement deux régimes"
+  ]
+ }
+}
+```
+
+Rédige la synthèse.

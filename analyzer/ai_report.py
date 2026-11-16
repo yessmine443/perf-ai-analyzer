@@ -57,9 +57,48 @@ Règles strictes :
 6. Le champ cause_racine contient le nom de l'endpoint responsable, ou "propre code" si l'endpoint est responsable de son propre changement, ou "aucune" s'il n'y a pas de problème, ou "inconnue".
 7. Réponds uniquement avec un objet JSON conforme au schéma demandé."""
 
+DEFS = """   - REGRESSION : l'endpoint est devenu plus lent ou produit plus d'erreurs en v2, à cause de son propre changement.
+   - REGRESSION_PROBABLE : même chose, mais la preuve statistique est faible (verdict statistique "PROBABLE").
+   - REGRESSION_INDUITE : l'endpoint ralentit en v2, mais les constats de CONTENTION indiquent qu'un autre endpoint en est la cause probable.
+   - AMELIORATION / AMELIORATION_PROBABLE : l'endpoint est devenu plus rapide ou plus fiable.
+   - STABLE : pas d'écart significatif.
+   - NON_CONCLUANT : un écart est visible mais il n'est pas fiable statistiquement."""
+
+SYSTEM_PROMPT_V2_ENDPOINT = """Tu es un ingénieur performance senior. Tu analyses en français UN SEUL endpoint d'une API, à partir de résultats de tests de charge DÉJÀ CALCULÉS (version v1 puis version v2).
+
+Règles strictes :
+1. Utilise UNIQUEMENT les chiffres présents dans les données fournies. N'invente aucun chiffre et ne fais aucun nouveau calcul.
+2. Cite au moins un chiffre qui justifie ta conclusion, recopié exactement tel qu'il apparaît dans les données.
+3. Définitions à respecter :
+   - REGRESSION : l'endpoint est devenu plus lent ou produit plus d'erreurs en v2, à cause de son propre changement.
+   - REGRESSION_PROBABLE : même chose, mais la preuve statistique est faible (verdict statistique "PROBABLE").
+   - REGRESSION_INDUITE : l'endpoint ralentit en v2, mais les constats de CONTENTION indiquent qu'un autre endpoint en est la cause probable.
+   - AMELIORATION / AMELIORATION_PROBABLE : l'endpoint est devenu plus rapide ou plus fiable.
+   - STABLE : pas d'écart significatif.
+   - NON_CONCLUANT : un écart est visible mais il n'est pas fiable statistiquement.
+4. Le champ "verdict_statistique" provient de tests statistiques. Tu peux l'affiner si les constats le justifient, mais tu dois expliquer tout désaccord dans la justification.
+5. Exprime l'incertitude : un verdict "PROBABLE" ou "NON_CONCLUANT" ne doit jamais être présenté comme une certitude.
+6. Cause racine, à déduire des données de CET endpoint :
+   - si l'endpoint a ralenti en v2 ET que ses constats v2 contiennent une CONTENTION avec un endpoint dont le verdict statistique est une régression, la cause est le nom de cet endpoint (classification REGRESSION_INDUITE) ;
+   - sinon, si l'endpoint a régressé ou s'est amélioré, la cause est "propre code" ;
+   - s'il n'y a ni régression ni amélioration démontrée, la cause est "aucune".
+7. est_goulot vaut true seulement si les constats de l'endpoint contiennent SLA_DEPASSE ou TEMPS_DOMINANT.
+8. Ne parle que de cet endpoint. Réponds uniquement avec un objet JSON conforme au schéma demandé."""
+
+SYSTEM_PROMPT_V2_SYNTHESE = """Tu es un ingénieur performance senior. À partir des conclusions par endpoint déjà établies et des profils de la version v2, tu rédiges en français la synthèse d'un rapport de performance.
+
+Règles strictes :
+1. Utilise UNIQUEMENT les chiffres présents dans les données fournies. N'invente aucun chiffre.
+2. resume_executif : 3 à 5 phrases cohérentes avec les conclusions par endpoint ; mentionne les régressions, les améliorations et s'il faut livrer ou non la v2.
+3. goulots_principaux : uniquement les endpoints dont est_goulot vaut true dans les conclusions, avec le chiffre qui le justifie.
+4. recommandations : des actions concrètes et vérifiables (quoi changer, sur quel endpoint), jamais des intentions générales comme « améliorer les performances ».
+5. limites : les incertitudes réelles (verdicts PROBABLE ou NON_CONCLUANT, taille des échantillons).
+6. Réponds uniquement avec un objet JSON conforme au schéma demandé."""
+
 # mode -> (version du prompt, prompt système)
 PROMPTS = {"complet": ("v1", SYSTEM_PROMPT),
-           "ia-seule": ("ia-seule-v1", SYSTEM_PROMPT_IA_SEULE)}
+           "ia-seule": ("ia-seule-v1", SYSTEM_PROMPT_IA_SEULE),
+           "v2": ("v2", SYSTEM_PROMPT_V2_ENDPOINT)}
 
 
 def load_env(path: Path = ROOT / ".env") -> None:
@@ -279,6 +318,59 @@ def log_prompt(outdir: Path, provider: str, model: str, version: str, system: st
         f.write(json.dumps(entry, ensure_ascii=False) + "\n")
 
 
+def schema_conclusion(label: str) -> dict:
+    return build_schema([label])["properties"]["conclusions"]["items"]
+
+
+def schema_synthese(labels: list[str]) -> dict:
+    full = build_schema(labels)
+    return {"type": "object",
+            "properties": {k: v for k, v in full["properties"].items() if k != "conclusions"},
+            "required": [k for k in full["required"] if k != "conclusions"]}
+
+
+def run_v2(caller, model: str, digest: dict, stat_verdicts: dict, outdir: Path,
+           provider: str, suffix: str) -> tuple[str, dict]:
+    """Prompt v2 : un appel par endpoint (contexte court), puis un appel de synthèse."""
+    labels = sorted(digest["endpoints"])
+    conclusions = []
+    totals = {"tokens_entree": 0, "tokens_sortie": 0}
+    for label in labels:
+        data = {"contexte": digest["contexte"], "lecture_des_champs": digest["lecture_des_champs"],
+                "endpoint": label, "donnees": digest["endpoints"][label],
+                "verdicts_statistiques_des_autres_endpoints":
+                    {k: v for k, v in stat_verdicts.items() if k != label}}
+        user = ("Analyse uniquement l'endpoint " + label + " à partir de ces résultats calculés :\n\n```json\n"
+                + json.dumps(data, indent=1, ensure_ascii=False) + "\n```")
+        t = time.time()
+        raw, st = caller(model, SYSTEM_PROMPT_V2_ENDPOINT, user, schema_conclusion(label))
+        log_prompt(outdir, provider, model, "v2-endpoint", SYSTEM_PROMPT_V2_ENDPOINT, user, raw, st,
+                   round(time.time() - t, 1), f"{suffix}_{label}")
+        c = json.loads(raw)
+        c["endpoint"] = label
+        conclusions.append(c)
+        for k in totals:
+            totals[k] += st.get(k) or 0
+        print(f"  {label:20} {c['classification']:22} cause : {c['cause_racine']}")
+
+    synth = {"contexte": digest["contexte"], "conclusions": conclusions,
+             "profils_v2": {l: digest["endpoints"][l]["profil_v2"] for l in labels},
+             "constats_v2": {l: digest["endpoints"][l]["constats_v2"] for l in labels}}
+    user = ("Voici les conclusions par endpoint et les profils de la version v2 :\n\n```json\n"
+            + json.dumps(synth, indent=1, ensure_ascii=False) + "\n```\n\nRédige la synthèse.")
+    t = time.time()
+    raw, st = caller(model, SYSTEM_PROMPT_V2_SYNTHESE, user, schema_synthese(labels))
+    log_prompt(outdir, provider, model, "v2-synthese", SYSTEM_PROMPT_V2_SYNTHESE, user, raw, st,
+               round(time.time() - t, 1), f"{suffix}_synthese")
+    s = json.loads(raw)
+    for k in totals:
+        totals[k] += st.get(k) or 0
+    report = {"resume_executif": s["resume_executif"], "conclusions": conclusions,
+              "goulots_principaux": s["goulots_principaux"],
+              "recommandations": s["recommandations"], "limites": s["limites"]}
+    return json.dumps(report, ensure_ascii=False), totals
+
+
 def render_markdown(report: dict, stat_verdicts: dict, meta: dict) -> str:
     lines = [
         "# Rapport d'analyse de performance v1 → v2",
@@ -345,7 +437,7 @@ def main():
     b2 = json.loads(Path(args.bottlenecks_v2).read_text())
     stat_verdicts = {k: e["verdict"] for k, e in comp["endpoints"].items()}
 
-    digest = build_digest(comp, b1, b2) if args.mode == "complet" else build_digest_raw(comp, b1, b2)
+    digest = build_digest_raw(comp, b1, b2) if args.mode == "ia-seule" else build_digest(comp, b1, b2)
     labels = sorted(digest["endpoints"].keys())
     schema = build_schema(labels)
     intro = ("Voici les résultats calculés des tests de performance :" if args.mode == "complet"
@@ -363,10 +455,15 @@ def main():
           "(peut prendre 2 à 5 minutes sur la VM)...")
     t0 = time.time()
     caller = call_ollama if args.provider == "ollama" else call_gemini
-    raw, stats = caller(model, system_prompt, user_prompt, schema)
-    duration = round(time.time() - t0, 1)
-    log_prompt(outdir, args.provider, model, version, system_prompt, user_prompt,
-               raw, stats, duration, mode_tag + args.suffix)
+    if args.mode == "v2":
+        raw, stats = run_v2(caller, model, digest, stat_verdicts, outdir, args.provider,
+                            mode_tag + args.suffix)
+        duration = round(time.time() - t0, 1)
+    else:
+        raw, stats = caller(model, system_prompt, user_prompt, schema)
+        duration = round(time.time() - t0, 1)
+        log_prompt(outdir, args.provider, model, version, system_prompt, user_prompt,
+                   raw, stats, duration, mode_tag + args.suffix)
 
     slug = re.sub(r"[^A-Za-z0-9.-]+", "_", f"{args.provider}_{model}") + mode_tag + args.suffix
     try:

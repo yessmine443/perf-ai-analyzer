@@ -1,0 +1,34 @@
+{
+  "resume_executif": "La version v2 de l'API e-commerce a régressé pour les endpoints 01_Shop_Catalogue et 03_Fiche_Produit, tandis qu'elle a amélioré 01_Shop_Catalogue. Les autres endpoints ont des constats indiquant une contention avec d'autres endpoints ou des erreurs. La version v2 doit être livrée avec attention en raison de ces régressions et des incertitudes.",
+  "goulots_principaux": [
+    {
+      "endpoint": "01_Shop_Catalogue",
+      "explication": "Contient une contention avec l'endpoint 02_Recherche, ce qui cause un ralentissement. La version v2 a également régressé."
+    },
+    {
+      "endpoint": "03_Fiche_Produit",
+      "explication": "Contient une contention avec l'endpoint 01_Shop_Catalogue et 02_Recherche, ce qui cause un ralentissement. La version v2 a également régressé."
+    }
+  ],
+  "recommandations": [
+    {
+      "action": "Évaluer la cause racine de la contention entre les endpoints 01_Shop_Catalogue et 02_Recherche pour améliorer l'endpoint 01_Shop_Catalogue.",
+      "priorite": "haute",
+      "endpoint": "01_Shop_Catalogue"
+    },
+    {
+      "action": "Évaluer la cause racine de la contention entre les endpoints 01_Shop_Catalogue et 03_Fiche_Produit pour améliorer l'endpoint 03_Fiche_Produit.",
+      "priorite": "haute",
+      "endpoint": "03_Fiche_Produit"
+    },
+    {
+      "action": "Évaluer la cause racine de la contention entre les endpoints 01_Shop_Catalogue et 02_Recherche pour améliorer l'endpoint 02_Recherche.",
+      "priorite": "moyenne",
+      "endpoint": "02_Recherche"
+    }
+  ],
+  "limites": [
+    "Le verdict NON_CONCLUANT pour le p95 de 05_Rapport_Ventes indique une incertitude sur la cause racine.",
+    "Les verdicts PROBABLE et REGRESSION_INDUITE pour les endpoints 01_Shop_Catalogue, 02_Recherche, 03_Fiche_Produit et 04_Commande montrent des améliorations ou des régressions potentielles mais sans preuve statistique fiable."
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "meta": {
+    "fournisseur": "ollama",
+    "modele": "qwen2.5:3b",
+    "mode": "v2",
+    "version_prompt": "v2",
+    "date": "2026-11-16 17:06",
+    "duree_s": 197.9,
+    "stats": {
+      "tokens_entree": 9483,
+      "tokens_sortie": 1480
+    }
+  },
+  "rapport": {
+    "resume_executif": "La version v2 de l'API e-commerce a régressé pour les endpoints 01_Shop_Catalogue et 03_Fiche_Produit, tandis qu'elle a amélioré 01_Shop_Catalogue. Les autres endpoints ont des constats indiquant une contention avec d'autres endpoints ou des erreurs. La version v2 doit être livrée avec attention en raison de ces régressions et des incertitudes.",
+    "conclusions": [
+      {
+        "endpoint": "01_Shop_Catalogue",
+        "classification": "AMELIORATION",
+        "est_goulot": false,
+        "cause_racine": "propre code",
+        "justification": "L'endpoint a réduit son temps de latence et ses taux d'erreurs sont restés stables. Ses constats indiquent une contention avec l'endpoint 02_Recherche, mais le verdict statistique pour cet endpoint est une regression ce qui ne permet pas de conclure sur la cause racine de l'amélioration de l'endpoint 01_Shop_Catalogue.",
+        "chiffres_cites": [
+          "-28.6",
+          "-7.1"
+        ],
+        "confiance": "faible"
+      },
+      {
+        "endpoint": "02_Recherche",
+        "classification": "REGRESSION",
+        "est_goulot": false,
+        "cause_racine": "propre code",
+        "justification": "L'endpoint a ralenti en v2 et ses constats contiennent une contention avec l'endpoint 01_Shop_Catalogue, dont le verdict statistique est une régression. Donc, la cause probable est l'endpoint lui-même (REGRESSION_INDUITE). L'endpoint n'a pas été identifié comme un goulot d'étranglement et il n'y a aucune amélioration démontrée pour expliquer son ralentissement.",
+        "chiffres_cites": [
+          "20.9 %"
+        ],
+        "confiance": "faible"
+      },
+      {
+        "endpoint": "03_Fiche_Produit",
+        "classification": "REGRESSION",
+        "est_goulot": false,
+        "cause_racine": "propre code",
+        "justification": "L'endpoint a ralenti en v2 et ses constats contiennent une contention avec l'endpoint 01_Shop_Catalogue, dont le verdict statistique est une régression. Donc, la cause probable est due au propre code de cet endpoint (03_Fiche_Produit). Les autres endpoints ne sont pas impliqués dans cette conclusion.",
+        "chiffres_cites": [
+          "23.7 %"
+        ],
+        "confiance": "faible"
+      },
+      {
+        "endpoint": "04_Commande",
+        "classification": "REGRESSION_PROBABLE",
+        "est_goulot": false,
+        "cause_racine": "propre code",
+        "justification": "L'endpoint a régressé (STABLE en v1, REGRESSION_PROBABLE en v2) et il n'y a pas de constat de contention avec un autre endpoint. De plus, les verdicts statistiques des autres endpoints indiquent une amélioration ou une regression, ce qui ne permet pas d'attribuer la régression à l'endpoint lui-même.",
+        "chiffres_cites": [
+          "3.28"
+        ],
+        "confiance": "faible"
+      },
+      {
+        "endpoint": "05_Rapport_Ventes",
+        "classification": "NON_CONCLUANT",
+        "est_goulot": false,
+        "cause_racine": "propre code",
+        "justification": "L'endpoint a régressé en v2 (p95 de 1541.2 ms vs 304.5 ms en v1) et ses constats contiennent une contention avec l'endpoint 01_Shop_Catalogue, dont le verdict statistique est une régression. Cependant, la preuve statistique pour cette régression induite n'est pas fiable (verdict NON_CONCLUANT). La cause racine est donc attribuée au code propre de cet endpoint.",
+        "chiffres_cites": [
+          "1541.2",
+          "304.5"
+        ],
+        "confiance": "faible"
+      }
+    ],
+    "goulots_principaux": [
+      {
+        "endpoint": "01_Shop_Catalogue",
+        "explication": "Contient une contention avec l'endpoint 02_Recherche, ce qui cause un ralentissement. La version v2 a également régressé."
+      },
+      {
+        "endpoint": "03_Fiche_Produit",
+        "explication": "Contient une contention avec l'endpoint 01_Shop_Catalogue et 02_Recherche, ce qui cause un ralentissement. La version v2 a également régressé."
+      }
+    ],
+    "recommandations": [
+      {
+        "action": "Évaluer la cause racine de la contention entre les endpoints 01_Shop_Catalogue et 02_Recherche pour améliorer l'endpoint 01_Shop_Catalogue.",
+        "priorite": "haute",
+        "endpoint": "01_Shop_Catalogue"
+      },
+      {
+        "action": "Évaluer la cause racine de la contention entre les endpoints 01_Shop_Catalogue et 03_Fiche_Produit pour améliorer l'endpoint 03_Fiche_Produit.",
+        "priorite": "haute",
+        "endpoint": "03_Fiche_Produit"
+      },
+      {
+        "action": "Évaluer la cause racine de la contention entre les endpoints 01_Shop_Catalogue et 02_Recherche pour améliorer l'endpoint 02_Recherche.",
+        "priorite": "moyenne",
+        "endpoint": "02_Recherche"
+      }
+    ],
+    "limites": [
+      "Le verdict NON_CONCLUANT pour le p95 de 05_Rapport_Ventes indique une incertitude sur la cause racine.",
+      "Les verdicts PROBABLE et REGRESSION_INDUITE pour les endpoints 01_Shop_Catalogue, 02_Recherche, 03_Fiche_Produit et 04_Commande montrent des améliorations ou des régressions potentielles mais sans preuve statistique fiable."
+    ]
+  }
+}

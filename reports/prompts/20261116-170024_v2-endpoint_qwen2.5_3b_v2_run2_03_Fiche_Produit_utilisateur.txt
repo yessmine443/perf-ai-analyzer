@@ -1,0 +1,76 @@
+Analyse uniquement l'endpoint 03_Fiche_Produit à partir de ces résultats calculés :
+
+```json
+{
+ "contexte": {
+  "application": "API e-commerce (boutique Orebi) testée en version v1 puis v2",
+  "charge": "30 utilisateurs virtuels pendant 180 s, plus 2 administrateurs ; 30 s de montée en charge exclues",
+  "objectif_sla": "p95 <= 500 ms",
+  "unites": "temps en millisecondes, variations en pourcentage, taux d'erreurs en pourcentage"
+ },
+ "lecture_des_champs": {
+  "ic95_delta_*_pct": "intervalle de confiance à 95 % de la variation ; fiable s'il ne contient pas de valeurs proches de 0",
+  "mannwhitney_p / fisher_p": "probabilité que l'écart soit dû au hasard ; < 0,01 = fiable",
+  "cliff_delta": "taille d'effet de -1 à 1 ; positif = v2 plus lente",
+  "CONTENTION": "l'endpoint ralentit quand un autre endpoint est en cours d'exécution"
+ },
+ "endpoint": "03_Fiche_Produit",
+ "donnees": {
+  "verdict_statistique": "REGRESSION",
+  "latence_v1_vers_v2": {
+   "p50_v1": 8.0,
+   "p50_v2": 9.0,
+   "delta_p50_pct": 12.5,
+   "ic95_delta_p50_pct": [
+    0.0,
+    12.5
+   ],
+   "p90_v1": 15.0,
+   "p90_v2": 21.0,
+   "delta_p90_pct": 40.0,
+   "ic95_delta_p90_pct": [
+    25.0,
+    53.3
+   ],
+   "mannwhitney_p": 9.88e-17,
+   "cliff_delta": 0.179,
+   "verdict": "REGRESSION"
+  },
+  "erreurs_v1_vers_v2": {
+   "errors_v1": 0,
+   "errors_v2": 0,
+   "rate_v1_pct": 0.0,
+   "rate_v2_pct": 0.0,
+   "fisher_p": 1.0,
+   "verdict": "STABLE"
+  },
+  "profil_v1": {
+   "p95_ms": 19.0,
+   "time_share_pct": 8.6,
+   "spike_rate_pct": 1.7,
+   "error_rate_pct": 0.0
+  },
+  "profil_v2": {
+   "p95_ms": 28.0,
+   "time_share_pct": 9.1,
+   "spike_rate_pct": 5.1,
+   "error_rate_pct": 0.0
+  },
+  "constats_v1": [
+   "[CONTENTION] ralentit quand 01_Shop_Catalogue est en cours : médiane 13.0 ms au lieu de 8.0 ms (x1.62), situation rencontrée par 28.8 % de ses requêtes",
+   "[CONTENTION] ralentit quand 02_Recherche est en cours : médiane 11.0 ms au lieu de 8.0 ms (x1.38), situation rencontrée par 6.2 % de ses requêtes"
+  ],
+  "constats_v2": [
+   "[PICS] 5.1 % des requêtes dépassent 3 x la médiane (9.0 ms) : comportement irrégulier, probablement deux régimes",
+   "[CONTENTION] ralentit quand 01_Shop_Catalogue est en cours : médiane 16.0 ms au lieu de 8.0 ms (x2.0), situation rencontrée par 23.7 % de ses requêtes",
+   "[CONTENTION] ralentit quand 02_Recherche est en cours : médiane 18.0 ms au lieu de 8.0 ms (x2.25), situation rencontrée par 21.5 % de ses requêtes"
+  ]
+ },
+ "verdicts_statistiques_des_autres_endpoints": {
+  "01_Shop_Catalogue": "AMELIORATION",
+  "02_Recherche": "REGRESSION",
+  "04_Commande": "REGRESSION_PROBABLE",
+  "05_Rapport_Ventes": "NON_CONCLUANT"
+ }
+}
+```

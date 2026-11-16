@@ -1,0 +1,73 @@
+Analyse uniquement l'endpoint 04_Commande à partir de ces résultats calculés :
+
+```json
+{
+ "contexte": {
+  "application": "API e-commerce (boutique Orebi) testée en version v1 puis v2",
+  "charge": "30 utilisateurs virtuels pendant 180 s, plus 2 administrateurs ; 30 s de montée en charge exclues",
+  "objectif_sla": "p95 <= 500 ms",
+  "unites": "temps en millisecondes, variations en pourcentage, taux d'erreurs en pourcentage"
+ },
+ "lecture_des_champs": {
+  "ic95_delta_*_pct": "intervalle de confiance à 95 % de la variation ; fiable s'il ne contient pas de valeurs proches de 0",
+  "mannwhitney_p / fisher_p": "probabilité que l'écart soit dû au hasard ; < 0,01 = fiable",
+  "cliff_delta": "taille d'effet de -1 à 1 ; positif = v2 plus lente",
+  "CONTENTION": "l'endpoint ralentit quand un autre endpoint est en cours d'exécution"
+ },
+ "endpoint": "04_Commande",
+ "donnees": {
+  "verdict_statistique": "REGRESSION_PROBABLE",
+  "latence_v1_vers_v2": {
+   "p50_v1": 79.0,
+   "p50_v2": 83.0,
+   "delta_p50_pct": 5.1,
+   "ic95_delta_p50_pct": [
+    -1.2,
+    7.8
+   ],
+   "p90_v1": 100.0,
+   "p90_v2": 103.0,
+   "delta_p90_pct": 3.0,
+   "ic95_delta_p90_pct": [
+    0.3,
+    6.1
+   ],
+   "mannwhitney_p": 0.0745,
+   "cliff_delta": 0.073,
+   "verdict": "STABLE"
+  },
+  "erreurs_v1_vers_v2": {
+   "errors_v1": 4,
+   "errors_v2": 13,
+   "rate_v1_pct": 1.01,
+   "rate_v2_pct": 3.28,
+   "fisher_p": 0.0467,
+   "verdict": "REGRESSION_PROBABLE"
+  },
+  "profil_v1": {
+   "p95_ms": 103.0,
+   "time_share_pct": 21.2,
+   "spike_rate_pct": 0.0,
+   "error_rate_pct": 1.01
+  },
+  "profil_v2": {
+   "p95_ms": 109.0,
+   "time_share_pct": 18.8,
+   "spike_rate_pct": 0.0,
+   "error_rate_pct": 3.28
+  },
+  "constats_v1": [
+   "[ERREURS] taux d'erreurs de 1.01 %"
+  ],
+  "constats_v2": [
+   "[ERREURS] taux d'erreurs de 3.28 %"
+  ]
+ },
+ "verdicts_statistiques_des_autres_endpoints": {
+  "01_Shop_Catalogue": "AMELIORATION",
+  "02_Recherche": "REGRESSION",
+  "03_Fiche_Produit": "REGRESSION",
+  "05_Rapport_Ventes": "NON_CONCLUANT"
+ }
+}
+```

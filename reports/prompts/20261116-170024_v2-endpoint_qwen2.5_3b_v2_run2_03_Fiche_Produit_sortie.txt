@@ -1,0 +1,11 @@
+{
+  "endpoint": "03_Fiche_Produit",
+  "classification": "REGRESSION",
+  "est_goulot": false,
+  "cause_racine": "propre code",
+  "justification": "L'endpoint a ralenti en v2 et ses constats contiennent une contention avec l'endpoint 01_Shop_Catalogue, dont le verdict statistique est une régression. Donc, la cause probable est due au propre code de cet endpoint (03_Fiche_Produit). Les autres endpoints ne sont pas impliqués dans cette conclusion.",
+  "chiffres_cites": [
+    "23.7 %"
+  ],
+  "confiance": "faible"
+}

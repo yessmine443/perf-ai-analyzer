@@ -1,0 +1,11 @@
+{
+  "endpoint": "04_Commande",
+  "classification": "REGRESSION_PROBABLE",
+  "est_goulot": false,
+  "cause_racine": "propre code",
+  "justification": "L'endpoint a régressé en v2, avec une amélioration du taux d'erreurs (de 1.01% à 3.28%). Les constats de contention sont absents dans les données fournies pour l'endpoint 04_Commande. Le verdict statistique des autres endpoints indiquent que la cause probable est le propre code, sans indication de contention avec d'autres endpoints.",
+  "chiffres_cites": [
+    "3.28"
+  ],
+  "confiance": "faible"
+}

@@ -1,0 +1,12 @@
+{
+  "endpoint": "01_Shop_Catalogue",
+  "classification": "AMELIORATION",
+  "est_goulot": false,
+  "cause_racine": "propre code",
+  "justification": "L'endpoint a réduit son temps de latence et ses taux d'erreurs sont restés stables. Ses constats indiquent une contention avec l'endpoint 02_Recherche, mais le verdict statistique pour cet endpoint est une regression ce qui ne permet pas de conclure sur la cause racine de l'amélioration de l'endpoint 01_Shop_Catalogue.",
+  "chiffres_cites": [
+    "-28.6",
+    "-7.1"
+  ],
+  "confiance": "faible"
+}

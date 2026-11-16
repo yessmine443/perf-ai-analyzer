@@ -1,0 +1,11 @@
+{
+  "endpoint": "04_Commande",
+  "classification": "REGRESSION_PROBABLE",
+  "est_goulot": false,
+  "cause_racine": "propre code",
+  "justification": "L'endpoint a régressé (STABLE en v1, REGRESSION_PROBABLE en v2) et il n'y a pas de constat de contention avec un autre endpoint. De plus, les verdicts statistiques des autres endpoints indiquent une amélioration ou une regression, ce qui ne permet pas d'attribuer la régression à l'endpoint lui-même.",
+  "chiffres_cites": [
+    "3.28"
+  ],
+  "confiance": "faible"
+}

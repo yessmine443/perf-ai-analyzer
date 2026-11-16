@@ -1,0 +1,12 @@
+{
+  "endpoint": "01_Shop_Catalogue",
+  "classification": "AMELIORATION",
+  "est_goulot": false,
+  "cause_racine": "propre code",
+  "justification": "L'endpoint a régressé en v2, mais il n'y a pas de constats indiquant que la lenteur est due à un autre endpoint. De plus, les tests statistiques montrent une amélioration significative avec des valeurs de p < 0,01 pour le Mann-Whitney et Fisher.",
+  "chiffres_cites": [
+    "-28.6",
+    "32.0"
+  ],
+  "confiance": "faible"
+}

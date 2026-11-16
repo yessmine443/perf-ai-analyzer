@@ -1,0 +1,34 @@
+{
+  "resume_executif": "La version v2 de l'API e-commerce a régressé sur les endpoints 01_Shop_Catalogue, 02_Recherche et 03_Fiche_Produit, avec des améliorations notables pour 01_Shop_Catalogue. Les erreurs ont augmenté significativement pour 04_Commande. Le rapport Ventes a régressé mais l'origine exacte reste incertaine.",
+  "goulots_principaux": [
+    {
+      "endpoint": "02_Recherche",
+      "explication": "Ralentit en v2, causée par le propre code de cet endpoint et la contention avec 01_Shop_Catalogue."
+    },
+    {
+      "endpoint": "03_Fiche_Produit",
+      "explication": "Ralentit en v2, causée par le propre code de cet endpoint et la contention avec 01_Shop_Catalogue et 02_Recherche."
+    }
+  ],
+  "recommandations": [
+    {
+      "action": "Évaluer les changements apportés au code dans l'endpoint 02_Recherche pour identifier les causes précises de la régression.",
+      "priorite": "haute",
+      "endpoint": "02_Recherche"
+    },
+    {
+      "action": "Analyser et optimiser le code de l'endpoint 03_Fiche_Produit, en particulier dans ses interactions avec 01_Shop_Catalogue et 02_Recherche.",
+      "priorite": "moyenne",
+      "endpoint": "03_Fiche_Produit"
+    },
+    {
+      "action": "Continuer à surveiller les performances de l'endpoint 04_Commande, en particulièrement la régression des erreurs.",
+      "priorite": "basse",
+      "endpoint": "04_Commande"
+    }
+  ],
+  "limites": [
+    "Les conclusions pour les endpoints 02_Recherche et 03_Fiche_Produit sont basées sur une confiance faible, en raison des verdicts PROBABLE ou NON_CONCLUANT.",
+    "Pour l'endpoint 05_Rapport_Ventes, la cause exacte de la régression reste incertaine."
+  ]
+}

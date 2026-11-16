@@ -1,0 +1,12 @@
+{
+  "endpoint": "05_Rapport_Ventes",
+  "classification": "NON_CONCLUANT",
+  "est_goulot": false,
+  "cause_racine": "propre code",
+  "justification": "L'endpoint a régressé en v2 (p95 de 1541.2 ms vs 304.5 ms en v1), mais les constats contiennent des SLA_DEPASSE et TEMPS_DOMINANT, ce qui indique que l'efficacité globale est affectée par d'autres endpoints (verdicts statistiques de ces derniers : REGRESSION et REGRESSION_PROBABLE). Cependant, il n'y a pas de preuve suffisante pour conclure qu'un autre endpoint spécifique cause la régression en v2. L'incertitude persiste quant à la cause exacte de la régression.",
+  "chiffres_cites": [
+    "1541.2",
+    "304.5"
+  ],
+  "confiance": "faible"
+}
