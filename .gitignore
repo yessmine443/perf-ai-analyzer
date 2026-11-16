@@ -5,3 +5,4 @@ __pycache__/
 results/
 .venv/
 *.ancien.json
+test-management/ssl/

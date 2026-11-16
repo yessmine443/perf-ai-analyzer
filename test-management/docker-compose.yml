@@ -1,0 +1,38 @@
+services:
+  db:
+    container_name: kiwi_db
+    image: mariadb:11
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: kiwi-root
+      MYSQL_DATABASE: kiwi
+      MYSQL_USER: kiwi
+      MYSQL_PASSWORD: kiwi
+    volumes:
+      - kiwi_db_data:/var/lib/mysql
+    restart: unless-stopped
+
+  web:
+    container_name: kiwi_web
+    image: pub.kiwitcms.eu/kiwitcms/kiwi
+    depends_on:
+      - db
+    environment:
+      KIWI_DB_HOST: db
+      KIWI_DB_PORT: 3306
+      KIWI_DB_NAME: kiwi
+      KIWI_DB_USER: kiwi
+      KIWI_DB_PASSWORD: kiwi
+      KIWI_DONT_ENFORCE_HTTPS: "true"
+    ports:
+      - "8090:8080"
+      - "8444:8443"
+    volumes:
+      - kiwi_uploads:/Kiwi/uploads
+      - ./ssl/localhost.crt:/Kiwi/ssl/localhost.crt:ro
+      - ./ssl/localhost.key:/Kiwi/ssl/localhost.key:ro
+    restart: unless-stopped
+
+volumes:
+  kiwi_db_data:
+  kiwi_uploads:
