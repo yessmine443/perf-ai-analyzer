@@ -11,6 +11,9 @@ Ce journal trace chaque prompt envoyé à l'IA dans la chaîne : version, object
 |---|---|---|---|---|---|---|---|
 | 2026-11-04 16:55 | v1 | qwen2.5:3b (Ollama, CPU) | Rapport complet v1 → v2 | 247,9 s | 3 642 / 1 283 | 8,5 / 13 (65,4 %) | `prompts/20261104-1655_v1_qwen2.5_3b_*` |
 | 2026-11-11 01:10 | ia-seule-v1 | qwen2.5:3b (Ollama, CPU) | Détection sans verdicts statistiques | 358,5 s | 4 401 / 1 372 | 6 / 13 (46,2 %) | `prompts/*_ia-seule-v1_qwen2.5_3b_ia-seule_*` |
+| 2026-11-16 | v1 (run2, run3) | qwen2.5:3b (Ollama, CPU) | Répétabilité du prompt v1 | 257 et 290 s | 3 642 / 1 283 et 1 514 | 8,5 et 10,5 / 13 | `prompts/20261116-*_v1_*_run2_*`, `_run3_*` |
+| 2026-11-16 | ia-seule-v1 (run2, run3) | qwen2.5:3b (Ollama, CPU) | Répétabilité de l'IA seule | 273 et 371 s | 4 401 / 1 133 et 1 794 | 6 et 3,5 / 13 | `prompts/20261116-*_ia-seule-v1_*_run2_*`, `_run3_*` |
+| 2026-11-16 | v2 (3 exécutions) | qwen2.5:3b (Ollama, CPU) | Un appel par endpoint + synthèse, procédure explicite | voir `journal_prompts.jsonl` | 6 appels par rapport | 9,5 / 13 les 3 fois | `prompts/*_v2-endpoint_*`, `prompts/*_v2-synthese_*` |
 
 ## Prompt v1 — Rapport de performance à partir des résultats calculés
 
@@ -104,6 +107,51 @@ Score 6 / 13 (46,2 %), dont 3 points dus à la cause « propre code » mise pour
 - Le validateur automatique ne détecte pas une classification contraire aux chiffres (amélioration alors que le p90 augmente) : il compare la classification au texte, pas aux données.
 
 **Décision.** La détection des régressions reste confiée aux statistiques. Prochaine étape : répéter les deux prompts pour mesurer la stabilité des réponses (même prompt, plusieurs exécutions).
+
+## Prompt v2 — Un appel par endpoint et procédure explicite
+
+**Objectif.** Corriger les erreurs du prompt v1 (texte copié d'un endpoint à l'autre, contradictions, cause racine uniforme, goulot oublié) en donnant au modèle un seul endpoint à la fois et des règles explicites.
+
+**Ce qui change par rapport au prompt v1.**
+
+| Élément | Prompt v1 | Prompt v2 |
+|---|---|---|
+| Structure | 1 appel pour les 5 endpoints (~3 600 tokens) | 5 appels courts (un par endpoint) + 1 appel de synthèse |
+| Données d'un appel | Les 5 endpoints | Un endpoint + les verdicts statistiques des autres |
+| Cause racine (règle 6) | Liste des valeurs possibles | Procédure en trois cas : contention avec un endpoint en régression → cet endpoint ; régression ou amélioration → « propre code » ; sinon → « aucune » |
+| Goulot (règle 7) | Définition générale | Vrai seulement si les constats contiennent SLA_DEPASSE ou TEMPS_DOMINANT |
+| Synthèse | Dans le même appel | Appel séparé : ne lister que les goulots marqués, recommandations concrètes |
+
+**Biais déclaré.** La procédure a été rédigée en connaissant les erreurs du v1 et les réponses attendues : elle traduit en mots les règles que nos scripts Python appliquent déjà.
+
+**Prévisions écrites avant l'exécution.** Causes et goulots nettement meilleurs, beaucoup moins de contradictions, accord avec les statistiques toujours à 100 %.
+
+**Résultat (3 exécutions).** 9,5 / 13 (73,1 %) les trois fois ; 0 chiffre inventé ; 0, 2 et 2 contradictions ; goulot hors SLA oublié les trois fois.
+
+| Étape du v2 | Règle | Respectée ? |
+|---|---|---|
+| Appels par endpoint | Cause racine en trois cas (règle 6) | Non : « propre code » pour les 5 endpoints |
+| Appels par endpoint | Goulot si SLA_DEPASSE ou TEMPS_DOMINANT (règle 7) | Non : « faux » pour les 5 endpoints |
+| Synthèse | Ne lister que les goulots marqués | Non : liste 02_Recherche et 03_Fiche_Produit, les deux endpoints en régression |
+
+**Observations.**
+
+- Le découpage rend le modèle stable (même score trois fois) et supprime le chiffre inventé : il améliore la forme.
+- Le modèle n'applique pas des règles conditionnelles simples, alors que les données nécessaires sont sous ses yeux ; il remplit chaque champ avec une valeur unique.
+- La synthèse confond régression et goulot, la distinction que le prompt définissait.
+- Limite du validateur : il vérifie qu'aucun goulot obligatoire ne manque, mais ne pénalise pas un goulot listé à tort ; le score du v2 est donc légèrement surestimé.
+
+**Décision.** Les règles de cause racine et de goulot restent appliquées par Python (`bottlenecks.py`, `regression.py`) ; l'IA est limitée à la rédaction, sous validation humaine.
+
+## Répétabilité (3 exécutions par prompt)
+
+| Prompt | Score moyen | Minimum – maximum | Observation |
+|---|---|---|---|
+| v1 | 70,5 % | 65,4 – 80,8 % | Classifications toujours recopiées ; causes uniformes, mais différentes selon l'exécution |
+| ia-seule-v1 | 39,8 % | 26,9 – 46,2 % | Trois rapports, trois conclusions différentes sur les mêmes données |
+| v2 | 73,1 % | 73,1 – 73,1 % | Réponses stables |
+
+Malgré une température de 0,2 et une graine fixe (42), les réponses varient : sur un processeur à 8 fils de calcul, de petites différences d'ordre des opérations suffisent à changer la suite du texte. Un prompt ne peut donc pas être jugé sur une seule exécution.
 
 ## Utilisation d'un assistant IA pendant le développement
 
