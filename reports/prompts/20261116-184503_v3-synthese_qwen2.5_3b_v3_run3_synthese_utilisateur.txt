@@ -1,0 +1,154 @@
+Voici les conclusions par endpoint, la liste des goulots et les profils v2 :
+
+```json
+{
+ "contexte": {
+  "application": "API e-commerce (boutique Orebi) testée en version v1 puis v2",
+  "charge": "30 utilisateurs virtuels pendant 180 s, plus 2 administrateurs ; 30 s de montée en charge exclues",
+  "objectif_sla": "p95 <= 500 ms",
+  "unites": "temps en millisecondes, variations en pourcentage, taux d'erreurs en pourcentage"
+ },
+ "conclusions": [
+  {
+   "etape1_verdict_statistique": "AMELIORATION",
+   "etape2_verdict_est_une_regression": false,
+   "etape3_causes_en_regression": [
+    "02_Recherche"
+   ],
+   "etape4_types_de_constats": [
+    "CONTENTION",
+    "TEMPS_DOMINANT"
+   ],
+   "endpoint": "01_Shop_Catalogue",
+   "classification": "AMELIORATION",
+   "est_goulot": true,
+   "cause_racine": "propre code",
+   "justification": "La classification est AMELIORATION car etape1 vaut AMELIORATION. La cause racine est le code propre à l'endpoint.",
+   "chiffres_cites": [
+    "AMELIORATION"
+   ],
+   "confiance": "haute"
+  },
+  {
+   "etape1_verdict_statistique": "REGRESSION",
+   "etape2_verdict_est_une_regression": true,
+   "etape3_causes_en_regression": [
+    "01_Shop_Catalogue"
+   ],
+   "etape4_types_de_constats": [
+    "CONTENTION"
+   ],
+   "endpoint": "02_Recherche",
+   "classification": "REGRESSION_INDUITE",
+   "est_goulot": false,
+   "cause_racine": "01_Shop_Catalogue",
+   "justification": "Le verdict_statistique est 'REGRESSION' et il y a une cause de contention en regression ('01_Shop_Catalogue'). Donc la classification est REGRESSION_INDUITE avec 01_Shop_Catalogue comme cause racine.",
+   "chiffres_cites": [
+    "REGRESSION",
+    "AMELIORATION"
+   ],
+   "confiance": "haute"
+  },
+  {
+   "etape1_verdict_statistique": "REGRESSION",
+   "etape2_verdict_est_une_regression": true,
+   "etape3_causes_en_regression": [
+    "02_Recherche"
+   ],
+   "etape4_types_de_constats": [
+    "CONTENTION",
+    "PICS"
+   ],
+   "endpoint": "03_Fiche_Produit",
+   "classification": "REGRESSION_INDUITE",
+   "est_goulot": true,
+   "cause_racine": "02_Recherche",
+   "justification": "La classification est REGRESSION_INDUITE car la cause de contention '02_Recherche' a un verdict_statistique_de_la_cause de REGRESSION. L'est_goulot est vrai car types_de_constats contient SLA_DEPASSE.",
+   "chiffres_cites": [
+    "REGRESSION",
+    "AMELIORATION",
+    "STABLE"
+   ],
+   "confiance": "haute"
+  },
+  {
+   "etape1_verdict_statistique": "REGRESSION_PROBABLE",
+   "etape2_verdict_est_une_regression": true,
+   "etape3_causes_en_regression": [],
+   "etape4_types_de_constats": [
+    "ERREURS"
+   ],
+   "endpoint": "04_Commande",
+   "classification": "REGRESSION_PROBABLE",
+   "est_goulot": false,
+   "cause_racine": "propre code",
+   "justification": "Le verdict_statistique est REGRESSION_PROBABLE, et il n'y a aucune cause de contention en regression dans contentions_v2. La classification reste donc REGRESSION_PROBABLE avec la cause racine attribuée au code propre.",
+   "chiffres_cites": [
+    "REGRESSION_PROBABLE",
+    "1.01 %",
+    "3.28 %"
+   ],
+   "confiance": "haute"
+  },
+  {
+   "etape1_verdict_statistique": "NON_CONCLUANT",
+   "etape2_verdict_est_une_regression": false,
+   "etape3_causes_en_regression": [],
+   "etape4_types_de_constats": [
+    "SLA_DEPASSE",
+    "TEMPS_DOMINANT"
+   ],
+   "endpoint": "05_Rapport_Ventes",
+   "classification": "NON_CONCLUANT",
+   "est_goulot": true,
+   "cause_racine": "aucune",
+   "justification": "Le verdict statistique est NON_CONCLUANT, ce qui ne correspond pas aux règles de classification. Les constats en SLA_DEPASSE et TEMPS_DOMINANT indiquent une performance globale stable mais avec des tendances inquiétantes.",
+   "chiffres_cites": [
+    "NON_CONCLUANT",
+    "SLA_DEPASSE",
+    "TEMPS_DOMINANT"
+   ],
+   "confiance": "faible"
+  }
+ ],
+ "endpoints_marques_goulot": [
+  "01_Shop_Catalogue",
+  "03_Fiche_Produit",
+  "05_Rapport_Ventes"
+ ],
+ "profils_v2": {
+  "01_Shop_Catalogue": {
+   "p95_ms": 43.0,
+   "time_share_pct": 21.7,
+   "spike_rate_pct": 0.2,
+   "error_rate_pct": 0.0
+  },
+  "02_Recherche": {
+   "p95_ms": 48.0,
+   "time_share_pct": 19.9,
+   "spike_rate_pct": 1.6,
+   "error_rate_pct": 0.0
+  },
+  "03_Fiche_Produit": {
+   "p95_ms": 28.0,
+   "time_share_pct": 9.1,
+   "spike_rate_pct": 5.1,
+   "error_rate_pct": 0.0
+  },
+  "04_Commande": {
+   "p95_ms": 109.0,
+   "time_share_pct": 18.8,
+   "spike_rate_pct": 0.0,
+   "error_rate_pct": 3.28
+  },
+  "05_Rapport_Ventes": {
+   "p95_ms": 1541.2,
+   "time_share_pct": 30.4,
+   "spike_rate_pct": 10.7,
+   "error_rate_pct": 0.0
+  }
+ }
+}
+```
+
+Rédige la synthèse.

@@ -1,0 +1,29 @@
+{
+  "resume_executif": "La version v2 de l'API e-commerce a amélioré les performances pour l'endpoint 01_Shop_Catalogue, mais induit des problèmes dans 02_Recherche et 03_Fiche_Produit. Les endpoints 04_Commande et 05_Rapport_Ventes restent en dehors du SLA avec une tendance à la hausse.",
+  "goulots_principaux": [
+    {
+      "endpoint": "02_Recherche",
+      "explication": "Problème induit par le code propre, entraînant des retards et des erreurs."
+    },
+    {
+      "endpoint": "03_Fiche_Produit",
+      "explication": "Problème induit par le code propre, entraînant des retards et une augmentation du temps dominant."
+    }
+  ],
+  "recommandations": [
+    {
+      "action": "Réviser le code de l'endpoint 02_Recherche pour réduire les retards.",
+      "priorite": "haute",
+      "endpoint": "02_Recherche"
+    },
+    {
+      "action": "Analyser et optimiser la performance du code propre dans l'endpoint 03_Fiche_Produit pour réduire le temps dominant.",
+      "priorite": "moyenne",
+      "endpoint": "03_Fiche_Produit"
+    }
+  ],
+  "limites": [
+    "Le verdict de REGRESSION_INDUITE pour l'endpoint 02_Recherche est basé sur une analyse limitée des données, ce qui rend la conclusion non_concluante.",
+    "La classification NON_CONCLUANT pour l'endpoint 05_Rapport_Ventes indique que les tendances de performance sont inquiétantes mais qu'il n'y a pas encore suffisamment de données pour en tirer une conclusion définitive."
+  ]
+}

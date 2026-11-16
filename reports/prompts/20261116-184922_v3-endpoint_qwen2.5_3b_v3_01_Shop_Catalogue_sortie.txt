@@ -1,0 +1,18 @@
+{
+ "etape1_verdict_statistique": "AMELIORATION",
+ "etape2_verdict_est_une_regression": false,
+ "etape3_causes_en_regression": ["02_Recherche"],
+ "etape4_types_de_constats": [
+  "CONTENTION",
+  "TEMPS_DOMINANT"
+ ],
+ "endpoint": "01_Shop_Catalogue",
+ "classification": "AMELIORATION",
+ "est_goulot": true,
+ "cause_racine": "propre code",
+ "justification": "La classification est AMELIORATION car etape1 vaut AMELIORATION. La cause racine est le code propre à l'endpoint.",
+ "chiffres_cites": [
+  "AMELIORATION"
+ ],
+ "confiance": "haute"
+}

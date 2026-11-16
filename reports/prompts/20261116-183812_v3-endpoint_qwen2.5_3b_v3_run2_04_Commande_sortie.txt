@@ -1,0 +1,19 @@
+{
+  "etape1_verdict_statistique": "REGRESSION_PROBABLE",
+  "etape2_verdict_est_une_regression": true,
+  "etape3_causes_en_regression": [],
+  "etape4_types_de_constats": [
+    "ERREURS"
+  ],
+  "endpoint": "04_Commande",
+  "classification": "REGRESSION_PROBABLE",
+  "est_goulot": false,
+  "cause_racine": "propre code",
+  "justification": "Le verdict_statistique est REGRESSION_PROBABLE, et il n'y a aucune cause de contention en regression dans contentions_v2. La classification reste donc REGRESSION_PROBABLE avec la cause racine attribuée au code propre.",
+  "chiffres_cites": [
+    "REGRESSION_PROBABLE",
+    "1.01 %",
+    "3.28 %"
+  ],
+  "confiance": "haute"
+}

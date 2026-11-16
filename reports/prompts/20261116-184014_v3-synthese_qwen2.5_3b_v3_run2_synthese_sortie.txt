@@ -1,0 +1,33 @@
+{
+  "resume_executif": "L'API e-commerce a été testée avec une charge de 30 utilisateurs pendant 180 secondes, révélant des améliorations notables dans l'endpoint '01_Shop_Catalogue'. Cependant, les endpoints '02_Recherche', '03_Fiche_Produit' et '05_Rapport_Ventes' montrent des tendances inquiétantes avec des p95 de 48 ms, 28 ms et 1541 ms respectivement. Les recommandations incluent d'améliorer les performances dans l'endpoint '03_Fiche_Produit'.",
+  "goulots_principaux": [
+    {
+      "endpoint": "02_Recherche",
+      "explication": "Problème de contention et de dépassage du SLA."
+    },
+    {
+      "endpoint": "03_Fiche_Produit",
+      "explication": "Problème de contention, d'erreurs et de dépassage du SLA."
+    },
+    {
+      "endpoint": "05_Rapport_Ventes",
+      "explication": "Tendances inquiétantes avec des p95 élevés et des erreurs à 1.01 %."
+    }
+  ],
+  "recommandations": [
+    {
+      "action": "Améliorer les performances dans l'endpoint '03_Fiche_Produit'.",
+      "priorite": "haute",
+      "endpoint": "03_Fiche_Produit"
+    },
+    {
+      "action": "Évaluer et corriger les problèmes de contention dans l'endpoint '02_Recherche'.",
+      "priorite": "moyenne",
+      "endpoint": "02_Recherche"
+    }
+  ],
+  "limites": [
+    "Le verdict statistique pour l'endpoint '05_Rapport_Ventes' est NON_CONCLUANT, ce qui rend difficile de tirer des conclusions précises.",
+    "Les échantillons sont limités pour certains endpoints, ce qui peut affecter la fiabilité des résultats."
+  ]
+}

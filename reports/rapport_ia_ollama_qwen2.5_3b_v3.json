@@ -1,0 +1,146 @@
+{
+  "meta": {
+    "fournisseur": "ollama",
+    "modele": "qwen2.5:3b",
+    "mode": "v3",
+    "version_prompt": "v3",
+    "date": "2026-11-16 18:52",
+    "duree_s": 234.7,
+    "stats": {
+      "tokens_entree": 9173,
+      "tokens_sortie": 1418
+    }
+  },
+  "rapport": {
+    "resume_executif": "La version v2 de l'API e-commerce a amélioré les performances pour l'endpoint 01_Shop_Catalogue, mais induit des problèmes dans 02_Recherche et 03_Fiche_Produit. Les endpoints 04_Commande et 05_Rapport_Ventes restent en dehors du SLA avec une tendance à la hausse.",
+    "conclusions": [
+      {
+        "etape1_verdict_statistique": "AMELIORATION",
+        "etape2_verdict_est_une_regression": false,
+        "etape3_causes_en_regression": [
+          "02_Recherche"
+        ],
+        "etape4_types_de_constats": [
+          "CONTENTION",
+          "TEMPS_DOMINANT"
+        ],
+        "endpoint": "01_Shop_Catalogue",
+        "classification": "AMELIORATION",
+        "est_goulot": true,
+        "cause_racine": "propre code",
+        "justification": "La classification est AMELIORATION car etape1 vaut AMELIORATION. La cause racine est le code propre à l'endpoint.",
+        "chiffres_cites": [
+          "AMELIORATION"
+        ],
+        "confiance": "haute"
+      },
+      {
+        "etape1_verdict_statistique": "REGRESSION",
+        "etape2_verdict_est_une_regression": true,
+        "etape3_causes_en_regression": [
+          "01_Shop_Catalogue"
+        ],
+        "etape4_types_de_constats": [
+          "CONTENTION"
+        ],
+        "endpoint": "02_Recherche",
+        "classification": "REGRESSION_INDUITE",
+        "est_goulot": false,
+        "cause_racine": "01_Shop_Catalogue",
+        "justification": "Le verdict_statistique est 'REGRESSION' et il y a une cause de contention en regression ('01_Shop_Catalogue'). Donc la classification est REGRESSION_INDUITE avec 01_Shop_Catalogue comme cause racine.",
+        "chiffres_cites": [
+          "REGRESSION",
+          "AMELIORATION"
+        ],
+        "confiance": "haute"
+      },
+      {
+        "etape1_verdict_statistique": "REGRESSION",
+        "etape2_verdict_est_une_regression": true,
+        "etape3_causes_en_regression": [
+          "02_Recherche"
+        ],
+        "etape4_types_de_constats": [
+          "CONTENTION",
+          "PICS"
+        ],
+        "endpoint": "03_Fiche_Produit",
+        "classification": "REGRESSION_INDUITE",
+        "est_goulot": true,
+        "cause_racine": "02_Recherche",
+        "justification": "La classification est REGRESSION_INDUITE car la cause de contention '02_Recherche' a un verdict_statistique_de_la_cause de REGRESSION. L'est_goulot est vrai car types_de_constats contient SLA_DEPASSE.",
+        "chiffres_cites": [
+          "REGRESSION",
+          "AMELIORATION",
+          "STABLE"
+        ],
+        "confiance": "haute"
+      },
+      {
+        "etape1_verdict_statistique": "REGRESSION_PROBABLE",
+        "etape2_verdict_est_une_regression": true,
+        "etape3_causes_en_regression": [],
+        "etape4_types_de_constats": [
+          "ERREURS"
+        ],
+        "endpoint": "04_Commande",
+        "classification": "REGRESSION_PROBABLE",
+        "est_goulot": false,
+        "cause_racine": "propre code",
+        "justification": "Le verdict_statistique est REGRESSION_PROBABLE, et il n'y a aucune cause de contention en regression dans contentions_v2. La classification reste donc REGRESSION_PROBABLE avec la cause racine attribuée au code propre.",
+        "chiffres_cites": [
+          "REGRESSION_PROBABLE",
+          "1.01 %",
+          "3.28 %"
+        ],
+        "confiance": "haute"
+      },
+      {
+        "etape1_verdict_statistique": "NON_CONCLUANT",
+        "etape2_verdict_est_une_regression": false,
+        "etape3_causes_en_regression": [],
+        "etape4_types_de_constats": [
+          "SLA_DEPASSE",
+          "TEMPS_DOMINANT"
+        ],
+        "endpoint": "05_Rapport_Ventes",
+        "classification": "NON_CONCLUANT",
+        "est_goulot": true,
+        "cause_racine": "aucune",
+        "justification": "Le verdict statistique est NON_CONCLUANT, ce qui ne correspond pas aux règles de classification. Les constats en SLA_DEPASSE et TEMPS_DOMINANT indiquent une performance globale stable mais avec des tendances inquiétantes.",
+        "chiffres_cites": [
+          "NON_CONCLUANT",
+          "SLA_DEPASSE",
+          "TEMPS_DOMINANT"
+        ],
+        "confiance": "faible"
+      }
+    ],
+    "goulots_principaux": [
+      {
+        "endpoint": "02_Recherche",
+        "explication": "Problème induit par le code propre, entraînant des retards et des erreurs."
+      },
+      {
+        "endpoint": "03_Fiche_Produit",
+        "explication": "Problème induit par le code propre, entraînant des retards et une augmentation du temps dominant."
+      }
+    ],
+    "recommandations": [
+      {
+        "action": "Réviser le code de l'endpoint 02_Recherche pour réduire les retards.",
+        "priorite": "haute",
+        "endpoint": "02_Recherche"
+      },
+      {
+        "action": "Analyser et optimiser la performance du code propre dans l'endpoint 03_Fiche_Produit pour réduire le temps dominant.",
+        "priorite": "moyenne",
+        "endpoint": "03_Fiche_Produit"
+      }
+    ],
+    "limites": [
+      "Le verdict de REGRESSION_INDUITE pour l'endpoint 02_Recherche est basé sur une analyse limitée des données, ce qui rend la conclusion non_concluante.",
+      "La classification NON_CONCLUANT pour l'endpoint 05_Rapport_Ventes indique que les tendances de performance sont inquiétantes mais qu'il n'y a pas encore suffisamment de données pour en tirer une conclusion définitive."
+    ]
+  }
+}

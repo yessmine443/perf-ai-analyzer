@@ -1,0 +1,19 @@
+{
+ "etape1_verdict_statistique": "AMELIORATION",
+ "etape2_verdict_est_une_regression": false,
+ "etape3_causes_en_regression": ["02_Recherche"],
+ "etape4_types_de_constats": [
+  "CONTENTION",
+  "SLA_DEPASSE"
+ ],
+ "endpoint": "01_Shop_Catalogue",
+ "classification": "AMELIORATION",
+ "est_goulot": true,
+ "cause_racine": "propre code",
+ "justification": "La classification est AMELIORATION en raison de l'efficacité constatée des performances. L'est-goulot est vrai car types_de_constats contient SLA_DEPASSE.",
+ "chiffres_cites": [
+  "AMELIORATION",
+  "SLA_DEPASSE"
+ ],
+ "confiance": "haute"
+}

@@ -98,7 +98,8 @@ Règles strictes :
 # mode -> (version du prompt, prompt système)
 PROMPTS = {"complet": ("v1", SYSTEM_PROMPT),
            "ia-seule": ("ia-seule-v1", SYSTEM_PROMPT_IA_SEULE),
-           "v2": ("v2", SYSTEM_PROMPT_V2_ENDPOINT)}
+           "v2": ("v2", SYSTEM_PROMPT_V2_ENDPOINT),
+           "v3": ("v3", "voir analyzer/prompt_v3.py")}
 
 
 def load_env(path: Path = ROOT / ".env") -> None:
@@ -455,7 +456,15 @@ def main():
           "(peut prendre 2 à 5 minutes sur la VM)...")
     t0 = time.time()
     caller = call_ollama if args.provider == "ollama" else call_gemini
-    if args.mode == "v2":
+    if args.mode == "v3":
+        try:
+            from analyzer.prompt_v3 import run_v3
+        except ImportError:
+            from prompt_v3 import run_v3
+        raw, stats = run_v3(caller, model, digest, stat_verdicts, b1, b2, outdir, args.provider,
+                            mode_tag + args.suffix, build_schema, log_prompt)
+        duration = round(time.time() - t0, 1)
+    elif args.mode == "v2":
         raw, stats = run_v2(caller, model, digest, stat_verdicts, outdir, args.provider,
                             mode_tag + args.suffix)
         duration = round(time.time() - t0, 1)

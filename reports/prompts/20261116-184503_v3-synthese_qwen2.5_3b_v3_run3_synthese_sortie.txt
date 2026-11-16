@@ -1,0 +1,46 @@
+{
+  "resume_executif": "La version v2 de l'API e-commerce a montré des améliorations significatives pour l'endpoint 01_Shop_Catalogue, tandis que les endpoints 03_Fiche_Produit et 05_Rapport_Ventes ont démontré des performances globales stables mais avec des tendances inquiétantes. L'endpoint 02_Recherche a été la cause principale de la regression induite pour l'ensemble du système.",
+  "goulots_principaux": [
+    {
+      "endpoint": "01_Shop_Catalogue",
+      "explication": "Le temps de réponse moyen (p95) est tombé à 43 ms, une amélioration par rapport à la version v1."
+    },
+    {
+      "endpoint": "02_Recherche",
+      "explication": "La contention a augmenté pour ce dernier endpoint, avec un temps de réponse moyen (p95) de 48 ms et des taux d'erreurs restant à zéro. C'est l'origine principale de la regression induite."
+    },
+    {
+      "endpoint": "03_Fiche_Produit",
+      "explication": "Malgré une amélioration du temps de réponse moyen (p95) à 28 ms, le taux d'erreurs est resté constant à zéro. Cependant, la contention a augmenté pour ce dernier endpoint."
+    },
+    {
+      "endpoint": "04_Commande",
+      "explication": "La version v2 n'a pas amélioré significativement le temps de réponse (p95) qui est resté à 109 ms. Cependant, les taux d'erreurs ont augmenté à 3,28 %."
+    },
+    {
+      "endpoint": "05_Rapport_Ventes",
+      "explication": "La version v2 n'a pas amélioré significativement le temps de réponse (p95) qui est resté à 1541 ms. Cependant, les taux d'erreurs ont augmenté à 0 %."
+    }
+  ],
+  "recommandations": [
+    {
+      "action": "Réviser et optimiser le code spécifique de l'endpoint 02_Recherche pour réduire la contention.",
+      "priorite": "haute",
+      "endpoint": "02_Recherche"
+    },
+    {
+      "action": "Continuer à surveiller les tendances des taux d'erreurs sur l'endpoint 05_Rapport_Ventes, car ils sont restés stables mais inquiétants.",
+      "priorite": "moyenne",
+      "endpoint": "05_Rapport_Ventes"
+    },
+    {
+      "action": "Continuer à surveiller les tendances des taux d'erreurs sur l'endpoint 04_Commande, car ils ont augmenté.",
+      "priorite": "moyenne",
+      "endpoint": "04_Commande"
+    }
+  ],
+  "limites": [
+    "Le verdict 'NON_CONCLUANT' pour l'endpoint 05_Rapport_Ventes est basé sur des constats inquiétants mais non confirmés.",
+    "Les échantillons utilisés pour les analyses sont limités, ce qui peut affecter la fiabilité des conclusions."
+  ]
+}

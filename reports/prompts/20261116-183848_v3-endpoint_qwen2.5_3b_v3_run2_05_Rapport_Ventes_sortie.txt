@@ -1,0 +1,20 @@
+{
+ "etape1_verdict_statistique": "NON_CONCLUANT",
+ "etape2_verdict_est_une_regression": false,
+ "etape3_causes_en_regression": [],
+ "etape4_types_de_constats": [
+  "SLA_DEPASSE",
+  "TEMPS_DOMINANT"
+ ],
+ "endpoint": "05_Rapport_Ventes",
+ "classification": "NON_CONCLUANT",
+ "est_goulot": true,
+ "cause_racine": "aucune",
+ "justification": "Le verdict statistique est NON_CONCLUANT, ce qui ne correspond pas aux règles de classification. Les constats en SLA_DEPASSE et TEMPS_DOMINANT indiquent une performance globale stable mais avec des tendances inquiétantes.",
+ "chiffres_cites": [
+  "NON_CONCLUANT",
+  "SLA_DEPASSE",
+  "TEMPS_DOMINANT"
+ ],
+ "confiance": "faible"
+}
