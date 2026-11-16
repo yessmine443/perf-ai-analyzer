@@ -1,0 +1,267 @@
+Voici les résultats calculés des tests de performance :
+
+```json
+{
+ "contexte": {
+  "application": "API e-commerce (boutique Orebi) testée en version v1 puis v2",
+  "charge": "30 utilisateurs virtuels pendant 180 s, plus 2 administrateurs ; 30 s de montée en charge exclues",
+  "objectif_sla": "p95 <= 500 ms",
+  "unites": "temps en millisecondes, variations en pourcentage, taux d'erreurs en pourcentage"
+ },
+ "lecture_des_champs": {
+  "ic95_delta_*_pct": "intervalle de confiance à 95 % de la variation ; fiable s'il ne contient pas de valeurs proches de 0",
+  "mannwhitney_p / fisher_p": "probabilité que l'écart soit dû au hasard ; < 0,01 = fiable",
+  "cliff_delta": "taille d'effet de -1 à 1 ; positif = v2 plus lente",
+  "CONTENTION": "l'endpoint ralentit quand un autre endpoint est en cours d'exécution"
+ },
+ "endpoints": {
+  "01_Shop_Catalogue": {
+   "verdict_statistique": "AMELIORATION",
+   "latence_v1_vers_v2": {
+    "p50_v1": 35.0,
+    "p50_v2": 25.0,
+    "delta_p50_pct": -28.6,
+    "ic95_delta_p50_pct": [
+     -28.6,
+     -28.6
+    ],
+    "p90_v1": 43.0,
+    "p90_v2": 38.0,
+    "delta_p90_pct": -11.6,
+    "ic95_delta_p90_pct": [
+     -15.9,
+     -7.1
+    ],
+    "mannwhitney_p": 4.14e-225,
+    "cliff_delta": -0.716,
+    "verdict": "AMELIORATION"
+   },
+   "erreurs_v1_vers_v2": {
+    "errors_v1": 0,
+    "errors_v2": 0,
+    "rate_v1_pct": 0.0,
+    "rate_v2_pct": 0.0,
+    "fisher_p": 1.0,
+    "verdict": "STABLE"
+   },
+   "profil_v1": {
+    "p95_ms": 47.0,
+    "time_share_pct": 32.1,
+    "spike_rate_pct": 0.0,
+    "error_rate_pct": 0.0
+   },
+   "profil_v2": {
+    "p95_ms": 43.0,
+    "time_share_pct": 21.7,
+    "spike_rate_pct": 0.2,
+    "error_rate_pct": 0.0
+   },
+   "constats_v1": [
+    "[TEMPS_DOMINANT] 32.1 % du temps de réponse cumulé de tous les utilisateurs"
+   ],
+   "constats_v2": [
+    "[CONTENTION] ralentit quand 02_Recherche est en cours : médiane 32.0 ms au lieu de 25.0 ms (x1.28), situation rencontrée par 18.8 % de ses requêtes"
+   ]
+  },
+  "02_Recherche": {
+   "verdict_statistique": "REGRESSION",
+   "latence_v1_vers_v2": {
+    "p50_v1": 7.0,
+    "p50_v2": 21.0,
+    "delta_p50_pct": 200.0,
+    "ic95_delta_p50_pct": [
+     185.7,
+     200.0
+    ],
+    "p90_v1": 12.0,
+    "p90_v2": 40.0,
+    "delta_p90_pct": 233.3,
+    "ic95_delta_p90_pct": [
+     185.7,
+     263.6
+    ],
+    "mannwhitney_p": 0.0,
+    "cliff_delta": 0.962,
+    "verdict": "REGRESSION"
+   },
+   "erreurs_v1_vers_v2": {
+    "errors_v1": 0,
+    "errors_v2": 0,
+    "rate_v1_pct": 0.0,
+    "rate_v2_pct": 0.0,
+    "fisher_p": 1.0,
+    "verdict": "STABLE"
+   },
+   "profil_v1": {
+    "p95_ms": 17.0,
+    "time_share_pct": 7.1,
+    "spike_rate_pct": 1.7,
+    "error_rate_pct": 0.0
+   },
+   "profil_v2": {
+    "p95_ms": 48.0,
+    "time_share_pct": 19.9,
+    "spike_rate_pct": 1.6,
+    "error_rate_pct": 0.0
+   },
+   "constats_v1": [],
+   "constats_v2": [
+    "[CONTENTION] ralentit quand 01_Shop_Catalogue est en cours : médiane 32.0 ms au lieu de 20.0 ms (x1.6), situation rencontrée par 20.9 % de ses requêtes"
+   ]
+  },
+  "03_Fiche_Produit": {
+   "verdict_statistique": "REGRESSION",
+   "latence_v1_vers_v2": {
+    "p50_v1": 8.0,
+    "p50_v2": 9.0,
+    "delta_p50_pct": 12.5,
+    "ic95_delta_p50_pct": [
+     0.0,
+     12.5
+    ],
+    "p90_v1": 15.0,
+    "p90_v2": 21.0,
+    "delta_p90_pct": 40.0,
+    "ic95_delta_p90_pct": [
+     25.0,
+     53.3
+    ],
+    "mannwhitney_p": 9.88e-17,
+    "cliff_delta": 0.179,
+    "verdict": "REGRESSION"
+   },
+   "erreurs_v1_vers_v2": {
+    "errors_v1": 0,
+    "errors_v2": 0,
+    "rate_v1_pct": 0.0,
+    "rate_v2_pct": 0.0,
+    "fisher_p": 1.0,
+    "verdict": "STABLE"
+   },
+   "profil_v1": {
+    "p95_ms": 19.0,
+    "time_share_pct": 8.6,
+    "spike_rate_pct": 1.7,
+    "error_rate_pct": 0.0
+   },
+   "profil_v2": {
+    "p95_ms": 28.0,
+    "time_share_pct": 9.1,
+    "spike_rate_pct": 5.1,
+    "error_rate_pct": 0.0
+   },
+   "constats_v1": [
+    "[CONTENTION] ralentit quand 01_Shop_Catalogue est en cours : médiane 13.0 ms au lieu de 8.0 ms (x1.62), situation rencontrée par 28.8 % de ses requêtes",
+    "[CONTENTION] ralentit quand 02_Recherche est en cours : médiane 11.0 ms au lieu de 8.0 ms (x1.38), situation rencontrée par 6.2 % de ses requêtes"
+   ],
+   "constats_v2": [
+    "[PICS] 5.1 % des requêtes dépassent 3 x la médiane (9.0 ms) : comportement irrégulier, probablement deux régimes",
+    "[CONTENTION] ralentit quand 01_Shop_Catalogue est en cours : médiane 16.0 ms au lieu de 8.0 ms (x2.0), situation rencontrée par 23.7 % de ses requêtes",
+    "[CONTENTION] ralentit quand 02_Recherche est en cours : médiane 18.0 ms au lieu de 8.0 ms (x2.25), situation rencontrée par 21.5 % de ses requêtes"
+   ]
+  },
+  "04_Commande": {
+   "verdict_statistique": "REGRESSION_PROBABLE",
+   "latence_v1_vers_v2": {
+    "p50_v1": 79.0,
+    "p50_v2": 83.0,
+    "delta_p50_pct": 5.1,
+    "ic95_delta_p50_pct": [
+     -1.2,
+     7.8
+    ],
+    "p90_v1": 100.0,
+    "p90_v2": 103.0,
+    "delta_p90_pct": 3.0,
+    "ic95_delta_p90_pct": [
+     0.3,
+     6.1
+    ],
+    "mannwhitney_p": 0.0745,
+    "cliff_delta": 0.073,
+    "verdict": "STABLE"
+   },
+   "erreurs_v1_vers_v2": {
+    "errors_v1": 4,
+    "errors_v2": 13,
+    "rate_v1_pct": 1.01,
+    "rate_v2_pct": 3.28,
+    "fisher_p": 0.0467,
+    "verdict": "REGRESSION_PROBABLE"
+   },
+   "profil_v1": {
+    "p95_ms": 103.0,
+    "time_share_pct": 21.2,
+    "spike_rate_pct": 0.0,
+    "error_rate_pct": 1.01
+   },
+   "profil_v2": {
+    "p95_ms": 109.0,
+    "time_share_pct": 18.8,
+    "spike_rate_pct": 0.0,
+    "error_rate_pct": 3.28
+   },
+   "constats_v1": [
+    "[ERREURS] taux d'erreurs de 1.01 %"
+   ],
+   "constats_v2": [
+    "[ERREURS] taux d'erreurs de 3.28 %"
+   ]
+  },
+  "05_Rapport_Ventes": {
+   "verdict_statistique": "NON_CONCLUANT",
+   "latence_v1_vers_v2": {
+    "p50_v1": 303.0,
+    "p50_v2": 304.5,
+    "delta_p50_pct": 0.5,
+    "ic95_delta_p50_pct": [
+     0.0,
+     2.0
+    ],
+    "p90_v1": 313.5,
+    "p90_v2": 1148.1,
+    "delta_p90_pct": 266.2,
+    "ic95_delta_p90_pct": [
+     -48.6,
+     373.1
+    ],
+    "mannwhitney_p": 0.000419,
+    "cliff_delta": 0.253,
+    "verdict": "NON_CONCLUANT"
+   },
+   "erreurs_v1_vers_v2": {
+    "errors_v1": 0,
+    "errors_v2": 0,
+    "rate_v1_pct": 0.0,
+    "rate_v2_pct": 0.0,
+    "fisher_p": 1.0,
+    "verdict": "STABLE"
+   },
+   "profil_v1": {
+    "p95_ms": 1263.2,
+    "time_share_pct": 30.9,
+    "spike_rate_pct": 6.5,
+    "error_rate_pct": 0.0
+   },
+   "profil_v2": {
+    "p95_ms": 1541.2,
+    "time_share_pct": 30.4,
+    "spike_rate_pct": 10.7,
+    "error_rate_pct": 0.0
+   },
+   "constats_v1": [
+    "[SLA_DEPASSE] p95 = 1263.2 ms, au-dessus de l'objectif de 500 ms",
+    "[TEMPS_DOMINANT] 30.9 % du temps de réponse cumulé de tous les utilisateurs",
+    "[PICS] 6.5 % des requêtes dépassent 3 x la médiane (303.0 ms) : comportement irrégulier, probablement deux régimes"
+   ],
+   "constats_v2": [
+    "[SLA_DEPASSE] p95 = 1541.2 ms, au-dessus de l'objectif de 500 ms",
+    "[TEMPS_DOMINANT] 30.4 % du temps de réponse cumulé de tous les utilisateurs",
+    "[PICS] 10.7 % des requêtes dépassent 3 x la médiane (304.5 ms) : comportement irrégulier, probablement deux régimes"
+   ]
+  }
+ }
+}
+```
+
+Rédige le rapport : une conclusion par endpoint (les 5), les goulots principaux, des recommandations concrètes et les limites.

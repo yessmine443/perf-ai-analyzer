@@ -1,0 +1,68 @@
+{
+  "resume": {
+    "modele": "ollama / qwen2.5:3b",
+    "score": "10.5 / 13",
+    "score_pct": 80.8,
+    "taux_recopie_verdict_statistique_pct": 100.0,
+    "chiffres_inventes": 1,
+    "contradictions": 1,
+    "goulots_obligatoires_absents": [
+      "05_Rapport_Ventes"
+    ]
+  },
+  "details": {
+    "01_Shop_Catalogue": {
+      "classification_ia": "AMELIORATION",
+      "classification": "exacte",
+      "goulot": "non noté",
+      "cause_ia": "propre code",
+      "cause": "correcte",
+      "chiffres_inventes": [],
+      "contradictions": [
+        "classée AMELIORATION alors que le texte décrit un ralentissement ou une régression"
+      ]
+    },
+    "02_Recherche": {
+      "classification_ia": "REGRESSION",
+      "classification": "exacte",
+      "goulot": "non noté",
+      "cause_ia": "propre code",
+      "cause": "correcte",
+      "chiffres_inventes": [],
+      "contradictions": []
+    },
+    "03_Fiche_Produit": {
+      "classification_ia": "REGRESSION",
+      "classification": "acceptable",
+      "goulot": "correct",
+      "cause_ia": "propre code",
+      "cause": "fausse (attendu 02_Recherche)",
+      "chiffres_inventes": [],
+      "contradictions": []
+    },
+    "04_Commande": {
+      "classification_ia": "REGRESSION_PROBABLE",
+      "classification": "exacte",
+      "goulot": "correct",
+      "cause_ia": "propre code",
+      "cause": "correcte",
+      "chiffres_inventes": [],
+      "contradictions": []
+    },
+    "05_Rapport_Ventes": {
+      "classification_ia": "NON_CONCLUANT",
+      "classification": "exacte",
+      "goulot": "correct",
+      "cause_ia": "inconnue",
+      "cause": "fausse (attendu aucune)",
+      "chiffres_inventes": [],
+      "contradictions": []
+    }
+  },
+  "chiffres_inventes": [
+    {
+      "ou": "goulots_principaux",
+      "valeur": 69.8
+    }
+  ]
+}

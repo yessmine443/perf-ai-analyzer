@@ -1,0 +1,112 @@
+{
+  "meta": {
+    "fournisseur": "ollama",
+    "modele": "qwen2.5:3b",
+    "mode": "complet",
+    "version_prompt": "v1",
+    "date": "2026-11-16 16:21",
+    "duree_s": 257.2,
+    "stats": {
+      "tokens_entree": 3642,
+      "tokens_sortie": 1283,
+      "duree_modele_s": 257.1
+    }
+  },
+  "rapport": {
+    "resume_executif": "Les tests de charge ont révélé divers comportements pour chaque endpoint examiné. Les conclusions sont présentées par endpoints avec leurs verdicts statistiques, constats, causes racines et recommandations.",
+    "conclusions": [
+      {
+        "endpoint": "01_Shop_Catalogue",
+        "classification": "AMELIORATION",
+        "est_goulot": false,
+        "cause_racine": "aucune",
+        "justification": "Les constats de contention indiquent que 02_Recherche est responsable du ralentissement, ce qui justifie la régression induite. Les temps de latence ont diminué significativement.",
+        "chiffres_cites": [
+          "delta_p50_pct: -28.6%",
+          "delta_p90_pct: -11.6%"
+        ],
+        "confiance": "faible"
+      },
+      {
+        "endpoint": "02_Recherche",
+        "classification": "REGRESSION",
+        "est_goulot": false,
+        "cause_racine": "aucune",
+        "justification": "Les constats de contention indiquent que 01_Shop_Catalogue est responsable du ralentissement, ce qui justifie la régression induite. Les temps de latence ont augmenté significativement.",
+        "chiffres_cites": [
+          "delta_p50_pct: 200%",
+          "delta_p90_pct: 233%"
+        ],
+        "confiance": "faible"
+      },
+      {
+        "endpoint": "03_Fiche_Produit",
+        "classification": "REGRESSION",
+        "est_goulot": false,
+        "cause_racine": "aucune",
+        "justification": "Les constats de contention indiquent que 01_Shop_Catalogue et 02_Recherche sont responsables du ralentissement, ce qui justifie la régression induite. Les temps de latence ont augmenté significativement.",
+        "chiffres_cites": [
+          "delta_p50_pct: 12.5%",
+          "delta_p90_pct: 40%"
+        ],
+        "confiance": "faible"
+      },
+      {
+        "endpoint": "04_Commande",
+        "classification": "REGRESSION_PROBABLE",
+        "est_goulot": false,
+        "cause_racine": "aucune",
+        "justification": "Les constats de contention indiquent que 01_Shop_Catalogue et 02_Recherche sont responsables du ralentissement, ce qui justifie la régression induite. Les taux d'erreurs ont augmenté significativement.",
+        "chiffres_cites": [
+          "delta_p50_pct: 5.1%",
+          "delta_p90_pct: 3%"
+        ],
+        "confiance": "faible"
+      },
+      {
+        "endpoint": "05_Rapport_Ventes",
+        "classification": "NON_CONCLUANT",
+        "est_goulot": true,
+        "cause_racine": "aucune",
+        "justification": "Les constats de contention indiquent que 01_Shop_Catalogue et 02_Recherche sont responsables du ralentissement, ce qui justifie la régression induite. Les taux d'erreurs ont augmenté significativement.",
+        "chiffres_cites": [
+          "delta_p50_pct: 0.5%",
+          "delta_p90_pct: 266%"
+        ],
+        "confiance": "faible"
+      }
+    ],
+    "goulots_principaux": [
+      {
+        "endpoint": "01_Shop_Catalogue",
+        "explication": "Temps de réponse cumulé élevé (32.1%) et comportement irrégulier (PICS) lorsqu'il est en contention avec d'autres endpoints."
+      },
+      {
+        "endpoint": "02_Recherche",
+        "explication": "Temps de réponse cumulé élevé (68.9%) et comportement irrégulier (PICS) lorsqu'elle est en contention avec d'autres endpoints."
+      }
+    ],
+    "recommandations": [
+      {
+        "action": "Amélioration des performances de l'endpoint 01_Shop_Catalogue",
+        "priorite": "haute",
+        "endpoint": "01_Shop_Catalogue"
+      },
+      {
+        "action": "Élimination du comportement irrégulier (PICS) sur les endpoints 01_Shop_Catalogue et 02_Recherche",
+        "priorite": "moyenne",
+        "endpoint": "aucun"
+      },
+      {
+        "action": "Amélioration des performances de l'endpoint 04_Commande",
+        "priorite": "moyenne",
+        "endpoint": "04_Commande"
+      }
+    ],
+    "limites": [
+      "Les conclusions sont basées sur des constats de contention et non pas sur une analyse statistiquement fiable. Il est donc recommandé d'effectuer des tests supplémentaires pour confirmer les résultats.",
+      "La présence de goulots indique que ces endpoints peuvent être potentiellement responsables d'autres problèmes, il serait judicieux de les surveiller de près.",
+      "Les conclusions sur l'endpoint 05_Rapport_Ventes sont basées sur un verdict NON_CONCLUANT. Il est recommandé d'effectuer des tests supplémentaires pour confirmer ou infirmer la régression."
+    ]
+  }
+}

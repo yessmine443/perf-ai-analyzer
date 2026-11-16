@@ -1,0 +1,132 @@
+{
+  "meta": {
+    "fournisseur": "ollama",
+    "modele": "qwen2.5:3b",
+    "mode": "complet",
+    "version_prompt": "v1",
+    "date": "2026-11-16 16:26",
+    "duree_s": 290.3,
+    "stats": {
+      "tokens_entree": 3642,
+      "tokens_sortie": 1514,
+      "duree_modele_s": 290.3
+    }
+  },
+  "rapport": {
+    "resume_executif": "Les tests de charge ont révélé que l'API e-commerce a subi des changements variables entre la version v1 et v2 pour différents endpoints. Certains ont amélioré, d'autres ont ralenti ou montré un comportement inquiétant.",
+    "conclusions": [
+      {
+        "endpoint": "01_Shop_Catalogue",
+        "classification": "AMELIORATION",
+        "est_goulot": false,
+        "cause_racine": "propre code",
+        "justification": "Les constats de contention indiquent que 02_Recherche est responsable des ralentissements observés, ce qui ne change pas la conclusion sur l'endpoint propre.",
+        "chiffres_cites": [
+          "delta_p50_pct -28.6",
+          "delta_p90_pct -11.6"
+        ],
+        "confiance": "faible"
+      },
+      {
+        "endpoint": "02_Recherche",
+        "classification": "REGRESSION",
+        "est_goulot": false,
+        "cause_racine": "propre code",
+        "justification": "Les constats de contention indiquent que 01_Shop_Catalogue est responsable des ralentissements observés, ce qui ne change pas la conclusion sur l'endpoint propre.",
+        "chiffres_cites": [
+          "delta_p50_pct 200.0",
+          "delta_p90_pct 233.3"
+        ],
+        "confiance": "faible"
+      },
+      {
+        "endpoint": "03_Fiche_Produit",
+        "classification": "REGRESSION",
+        "est_goulot": false,
+        "cause_racine": "propre code",
+        "justification": "Les constats de contention indiquent que 01_Shop_Catalogue et 02_Recherche sont responsables des ralentissements observés, ce qui ne change pas la conclusion sur l'endpoint propre.",
+        "chiffres_cites": [
+          "delta_p50_pct 12.5",
+          "delta_p90_pct 40.0"
+        ],
+        "confiance": "faible"
+      },
+      {
+        "endpoint": "04_Commande",
+        "classification": "REGRESSION_PROBABLE",
+        "est_goulot": false,
+        "cause_racine": "propre code",
+        "justification": "Les constats de contention indiquent que 01_Shop_Catalogue et 02_Recherche sont responsables des ralentissements observés, ce qui ne change pas la conclusion sur l'endpoint propre.",
+        "chiffres_cites": [
+          "delta_p50_pct 5.1",
+          "delta_p90_pct 3.0"
+        ],
+        "confiance": "faible"
+      },
+      {
+        "endpoint": "05_Rapport_Ventes",
+        "classification": "NON_CONCLUANT",
+        "est_goulot": true,
+        "cause_racine": "inconnue",
+        "justification": "Les constats de contention indiquent que 01_Shop_Catalogue et 02_Recherche sont responsables des ralentissements observés, ce qui ne change pas la conclusion sur l'endpoint propre.",
+        "chiffres_cites": [
+          "delta_p50_pct 0.5",
+          "delta_p90_pct 266.2"
+        ],
+        "confiance": "faible"
+      }
+    ],
+    "goulots_principaux": [
+      {
+        "endpoint": "01_Shop_Catalogue",
+        "explication": "Temps dominant de la réponse cumulé (32.1%) et contention avec 02_Recherche."
+      },
+      {
+        "endpoint": "02_Recherche",
+        "explication": "Temps dominant de la réponse cumulé (69.8%) et contention avec 01_Shop_Catalogue."
+      }
+    ],
+    "recommandations": [
+      {
+        "action": "Évaluer les ralentissements observés sur 02_Recherche en raison des constats de contention.",
+        "priorite": "haute",
+        "endpoint": "02_Recherche"
+      },
+      {
+        "action": "Évaluer la responsabilité d'autres endpoints pour les ralentissements observés sur 03_Fiche_Produit.",
+        "priorite": "moyenne",
+        "endpoint": "03_Fiche_Produit"
+      },
+      {
+        "action": "Continuer à surveiller l'impact de la contention entre 01_Shop_Catalogue et 02_Recherche sur les performances globales.",
+        "priorite": "moyenne",
+        "endpoint": "01_Shop_Catalogue, 02_Recherche"
+      },
+      {
+        "action": "Évaluer l'impact de la contention entre 01_Shop_Catalogue et 03_Fiche_Produit sur les performances globales.",
+        "priorite": "moyenne",
+        "endpoint": "01_Shop_Catalogue, 03_Fiche_Produit"
+      },
+      {
+        "action": "Continuer à surveiller l'impact de la contention entre 02_Recherche et 03_Fiche_Produit sur les performances globales.",
+        "priorite": "moyenne",
+        "endpoint": "02_Recherche, 03_Fiche_Produit"
+      },
+      {
+        "action": "Continuer à surveiller l'impact de la contention entre 01_Shop_Catalogue et 04_Commande sur les performances globales.",
+        "priorite": "moyenne",
+        "endpoint": "01_Shop_Catalogue, 04_Commande"
+      },
+      {
+        "action": "Continuer à surveiller l'impact de la contention entre 02_Recherche et 04_Commande sur les performances globales.",
+        "priorite": "moyenne",
+        "endpoint": "02_Recherche, 04_Commande"
+      }
+    ],
+    "limites": [
+      "Les conclusions sont basées uniquement sur les constats de contention. D'autres facteurs peuvent influencer les performances observées.",
+      "La conclusion 'NON_CONCLUANT' pour l'endpoint 05_Rapport_Ventes est due à des variations significatives dans la réponse cumulée.",
+      "Il n'est pas possible d'établir avec certitude si une régression induite ou une régression induite par un autre endpoint est en cause."
+    ]
+  }
+}

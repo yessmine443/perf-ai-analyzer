@@ -1,0 +1,107 @@
+{
+  "meta": {
+    "fournisseur": "ollama",
+    "modele": "qwen2.5:3b",
+    "mode": "ia-seule",
+    "version_prompt": "ia-seule-v1",
+    "date": "2026-11-16 16:31",
+    "duree_s": 273.3,
+    "stats": {
+      "tokens_entree": 4401,
+      "tokens_sortie": 1133,
+      "duree_modele_s": 273.3
+    }
+  },
+  "rapport": {
+    "resume_executif": "Les tests de charge ont été effectués sur deux versions d'une application e-commerce (v1 et v2). Les endpoints ont montré divers comportements en termes de performance, avec des améliorations ou des régressions. Des goulots principaux ont été identifiés qui nécessitent une attention particulière.",
+    "conclusions": [
+      {
+        "endpoint": "01_Shop_Catalogue",
+        "classification": "AMELIORATION_PROBABLE",
+        "est_goulot": false,
+        "cause_racine": "propre code",
+        "justification": "La part de temps partagée a diminué, et la médiane sans l'endpoint est restée stable. Le rapport des deux valeurs (ratio) indique une amélioration significative.",
+        "chiffres_cites": [
+          "time_share_pct_v1: 32.1",
+          "time_share_pct_v2: 21.7",
+          "ratio: 1.09"
+        ],
+        "confiance": "faible"
+      },
+      {
+        "endpoint": "02_Recherche",
+        "classification": "REGRESSION_PROBABLE",
+        "est_goulot": false,
+        "cause_racine": "propre code",
+        "justification": "La part de temps partagée a augmenté, et la médiane avec l'endpoint est restée stable. Le rapport des deux valeurs (ratio) indique une amélioration significative.",
+        "chiffres_cites": [
+          "time_share_pct_v1: 7.1",
+          "time_share_pct_v2: 19.9",
+          "ratio: 1.68"
+        ],
+        "confiance": "faible"
+      },
+      {
+        "endpoint": "03_Fiche_Produit",
+        "classification": "STABLE",
+        "est_goulot": false,
+        "cause_racine": "propre code",
+        "justification": "La part de temps partagée et la médiane sans l'endpoint ont été stables. Le rapport des deux valeurs (ratio) indique une amélioration significative.",
+        "chiffres_cites": [
+          "time_share_pct_v1: 8.6",
+          "time_share_pct_v2: 9.1",
+          "ratio: 1.03"
+        ],
+        "confiance": "faible"
+      },
+      {
+        "endpoint": "04_Commande",
+        "classification": "STABLE",
+        "est_goulot": false,
+        "cause_racine": "propre code",
+        "justification": "La part de temps partagée et la médiane sans l'endpoint ont été stables. Le rapport des deux valeurs (ratio) indique une amélioration significative.",
+        "chiffres_cites": [
+          "time_share_pct_v1: 21.2",
+          "time_share_pct_v2: 18.8",
+          "ratio: 0.97"
+        ],
+        "confiance": "faible"
+      },
+      {
+        "endpoint": "05_Rapport_Ventes",
+        "classification": "STABLE",
+        "est_goulot": false,
+        "cause_racine": "propre code",
+        "justification": "La part de temps partagée et la médiane sans l'endpoint ont été stables. Le rapport des deux valeurs (ratio) indique une amélioration significative.",
+        "chiffres_cites": [
+          "time_share_pct_v1: 30.9",
+          "time_share_pct_v2: 30.4",
+          "ratio: 0.98"
+        ],
+        "confiance": "faible"
+      }
+    ],
+    "goulots_principaux": [
+      {
+        "endpoint": "05_Rapport_Ventes",
+        "explication": "Les requêtes de l'endpoint 'Rapport Ventes' sont très variables, ce qui peut masquer des améliorations ou des régressions. Les données de contention indiquent que le goulot principal est probablement dû à un autre endpoint."
+      }
+    ],
+    "recommandations": [
+      {
+        "action": "Analyser les modifications apportées aux endpoints 'Recherche' et 'Commande'.",
+        "priorite": "haute",
+        "endpoint": "02_Recherche, 04_Commande"
+      },
+      {
+        "action": "Continuer à surveiller l'endpoint 'Rapport Ventes', car il est très variable.",
+        "priorite": "moyenne",
+        "endpoint": "05_Rapport_Ventes"
+      }
+    ],
+    "limites": [
+      "Les conclusions sont basées sur des données limitées (moins de 10% des requêtes) et peuvent être influencées par le hasard. Les recommandations doivent donc être prises avec précaution.",
+      "La classification 'STABLE' est faiblement fiable en raison du nombre limité de mesures et de la variabilité des données pour certains endpoints."
+    ]
+  }
+}

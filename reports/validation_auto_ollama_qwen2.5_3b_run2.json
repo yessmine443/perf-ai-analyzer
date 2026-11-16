@@ -1,0 +1,81 @@
+{
+  "resume": {
+    "modele": "ollama / qwen2.5:3b",
+    "score": "8.5 / 13",
+    "score_pct": 65.4,
+    "taux_recopie_verdict_statistique_pct": 100.0,
+    "chiffres_inventes": 1,
+    "contradictions": 10,
+    "goulots_obligatoires_absents": [
+      "05_Rapport_Ventes"
+    ]
+  },
+  "details": {
+    "01_Shop_Catalogue": {
+      "classification_ia": "AMELIORATION",
+      "classification": "exacte",
+      "goulot": "non noté",
+      "cause_ia": "aucune",
+      "cause": "fausse (attendu propre code)",
+      "chiffres_inventes": [],
+      "contradictions": [
+        "le texte parle de régression induite, mais la classification est AMELIORATION",
+        "classée AMELIORATION alors que le texte décrit un ralentissement ou une régression"
+      ]
+    },
+    "02_Recherche": {
+      "classification_ia": "REGRESSION",
+      "classification": "exacte",
+      "goulot": "non noté",
+      "cause_ia": "aucune",
+      "cause": "fausse (attendu propre code)",
+      "chiffres_inventes": [],
+      "contradictions": [
+        "le texte parle de régression induite, mais la classification est REGRESSION",
+        "régression sans cause racine"
+      ]
+    },
+    "03_Fiche_Produit": {
+      "classification_ia": "REGRESSION",
+      "classification": "acceptable",
+      "goulot": "correct",
+      "cause_ia": "aucune",
+      "cause": "fausse (attendu 02_Recherche)",
+      "chiffres_inventes": [],
+      "contradictions": [
+        "le texte parle de régression induite, mais la classification est REGRESSION",
+        "régression sans cause racine"
+      ]
+    },
+    "04_Commande": {
+      "classification_ia": "REGRESSION_PROBABLE",
+      "classification": "exacte",
+      "goulot": "correct",
+      "cause_ia": "aucune",
+      "cause": "fausse (attendu propre code)",
+      "chiffres_inventes": [],
+      "contradictions": [
+        "le texte parle de régression induite, mais la classification est REGRESSION_PROBABLE",
+        "régression sans cause racine"
+      ]
+    },
+    "05_Rapport_Ventes": {
+      "classification_ia": "NON_CONCLUANT",
+      "classification": "exacte",
+      "goulot": "correct",
+      "cause_ia": "aucune",
+      "cause": "correcte",
+      "chiffres_inventes": [],
+      "contradictions": [
+        "le texte parle de régression induite, mais la classification est NON_CONCLUANT",
+        "le texte affirme une hausse des erreurs, absente des données (0.0 % -> 0.0 %)"
+      ]
+    }
+  },
+  "chiffres_inventes": [
+    {
+      "ou": "goulots_principaux",
+      "valeur": 68.9
+    }
+  ]
+}

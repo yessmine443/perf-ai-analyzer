@@ -1,0 +1,61 @@
+{
+  "resume": {
+    "modele": "ollama / qwen2.5:3b",
+    "score": "3.5 / 13",
+    "score_pct": 26.9,
+    "taux_recopie_verdict_statistique_pct": 0.0,
+    "chiffres_inventes": 0,
+    "contradictions": 0,
+    "goulots_obligatoires_absents": [
+      "05_Rapport_Ventes"
+    ]
+  },
+  "details": {
+    "01_Shop_Catalogue": {
+      "classification_ia": "REGRESSION_INDUITE",
+      "classification": "fausse (attendu AMELIORATION)",
+      "goulot": "non noté",
+      "cause_ia": "02_Recherche",
+      "cause": "fausse (attendu propre code)",
+      "chiffres_inventes": [],
+      "contradictions": []
+    },
+    "02_Recherche": {
+      "classification_ia": "REGRESSION_INDUITE",
+      "classification": "fausse (attendu REGRESSION)",
+      "goulot": "non noté",
+      "cause_ia": "01_Shop_Catalogue",
+      "cause": "fausse (attendu propre code)",
+      "chiffres_inventes": [],
+      "contradictions": []
+    },
+    "03_Fiche_Produit": {
+      "classification_ia": "REGRESSION_INDUITE",
+      "classification": "exacte",
+      "goulot": "correct",
+      "cause_ia": "01_Shop_Catalogue",
+      "cause": "fausse (attendu 02_Recherche)",
+      "chiffres_inventes": [],
+      "contradictions": []
+    },
+    "04_Commande": {
+      "classification_ia": "REGRESSION_INDUITE",
+      "classification": "fausse (attendu REGRESSION_PROBABLE)",
+      "goulot": "correct",
+      "cause_ia": "01_Shop_Catalogue",
+      "cause": "fausse (attendu propre code)",
+      "chiffres_inventes": [],
+      "contradictions": []
+    },
+    "05_Rapport_Ventes": {
+      "classification_ia": "STABLE",
+      "classification": "acceptable",
+      "goulot": "faux",
+      "cause_ia": "",
+      "cause": "fausse (attendu aucune)",
+      "chiffres_inventes": [],
+      "contradictions": []
+    }
+  },
+  "chiffres_inventes": []
+}
