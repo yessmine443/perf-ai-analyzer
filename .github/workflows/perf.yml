@@ -16,6 +16,10 @@ on:
         type: boolean
         default: false
 
+permissions:
+  contents: read
+  checks: write
+
 jobs:
   perf:
     runs-on: ubuntu-latest
@@ -36,6 +40,9 @@ jobs:
 
       - name: Dépendances Python
         run: pip install -r requirements.txt
+
+      - name: Tests unitaires et fonctionnels (pytest)
+        run: pytest -m "not perf" -p no:cacheprovider --junitxml=test-reports/junit_unitaires.xml
 
       - uses: actions/setup-java@v4
         with:
@@ -63,13 +70,25 @@ jobs:
           sleep 5
           ollama pull "$OLLAMA_MODEL"
 
-      - name: Chaîne de performance
+      - name: Chaîne de performance et portail pytest
         run: ./ci/pipeline.sh
+
+      - name: Afficher les rapports JUnit dans GitHub
+        if: always()
+        uses: mikepenz/action-junit-report@v4
+        with:
+          report_paths: |
+            test-reports/junit_unitaires.xml
+            ci-results/junit_perf.xml
+          check_name: Rapports pytest
+          include_passed: true
 
       - name: Publier les résultats
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: perf-results
-          path: ci-results/
+          path: |
+            test-reports/
+            ci-results/
           retention-days: 14

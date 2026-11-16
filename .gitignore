@@ -6,3 +6,4 @@ results/
 .venv/
 *.ancien.json
 test-management/ssl/
+reports/junit_*.xml

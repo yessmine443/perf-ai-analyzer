@@ -94,9 +94,11 @@ EXTRA=()
   --baseline "$BASELINE" --candidate "$CANDIDATE" --out "$OUT/summary.md" "${EXTRA[@]}"
 
 if [ "$REG_CODE" -gt 1 ]; then echo "ERREUR technique de l'analyse (code $REG_CODE)"; exit "$REG_CODE"; fi
-if [ "$REG_CODE" -eq 1 ]; then echo "❌ Portail de performance : ÉCHEC"; exit 1; fi
-if [ "$FAIL_ON_PROBABLE" = "1" ] && grep -q '"verdict": "REGRESSION_PROBABLE"' "$OUT/comparison.json"; then
-  echo "❌ Portail de performance : ÉCHEC (régression probable)"; exit 1
-fi
-echo "✅ Portail de performance : SUCCÈS"
-exit 0
+
+echo ">>> Portail de performance (pytest)"
+PERF_COMPARISON="$OUT/comparison.json" FAIL_ON_PROBABLE="$FAIL_ON_PROBABLE" \
+  "$PY" -m pytest -m perf -q -p no:cacheprovider --junitxml="$OUT/junit_perf.xml"
+GATE_CODE=$?
+if [ "$GATE_CODE" -eq 0 ]; then echo "✅ Portail de performance : SUCCÈS"; exit 0; fi
+if [ "$GATE_CODE" -eq 1 ]; then echo "❌ Portail de performance : ÉCHEC"; exit 1; fi
+echo "ERREUR technique de pytest (code $GATE_CODE)"; exit "$GATE_CODE"
