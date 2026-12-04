@@ -1,0 +1,33 @@
+{
+  "etape1_goulots_a_lister": [
+    "01_Shop_Catalogue",
+    "05_Rapport_Ventes"
+  ],
+  "resume_executif": "La version v2 de l'API e-commerce a introduit des goulots d'étranglement principalement sur les endpoints '01_Shop_Catalogue' et '05_Rapport_Ventes'. Les améliorations notables incluent une réduction du temps de réponse pour '01_Shop_Catalogue', tandis que '05_Rapport_Ventes' continue d'afficher des problèmes de contention. La version v2 ne devrait pas être livrée en production sans résolution des goulots sur ces endpoints.",
+  "goulots_principaux": [
+    {
+      "endpoint": "01_Shop_Catalogue",
+      "explication": "Temps de réponse cumulé augmenté de 32.0 ms à 43.0 ms, avec une augmentation du taux d'erreur de 0% à 0%. La cause principale est la fonction '02_Recherche'."
+    },
+    {
+      "endpoint": "05_Rapport_Ventes",
+      "explication": "Temps de réponse cumulé augmenté de 304.5 ms à 1541.2 ms, avec une augmentation du taux d'erreur de 0% à 0%. La cause principale est le code propre."
+    }
+  ],
+  "recommandations": [
+    {
+      "action": "Réduire la contention sur '01_Shop_Catalogue' en optimisant les requêtes de recherche pour minimiser l'utilisation du temps de réponse cumulé.",
+      "priorite": "haute",
+      "endpoint": "01_Shop_Catalogue"
+    },
+    {
+      "action": "Réduire la contention sur '05_Rapport_Ventes' en optimisant le code propre pour améliorer les performances et réduire les taux d'erreur.",
+      "priorite": "haute",
+      "endpoint": "05_Rapport_Ventes"
+    }
+  ],
+  "limites": [
+    "Le verdict 'NON_CONCLUANT' sur l'endpoint '05_Rapport_Ventes' indique une incertitude sur la stabilité des performances, ce qui pourrait influencer les conclusions.",
+    "Les taux d'erreur pour '04_Commande' sont élevés (3.28%) et nécessitent une attention particulière."
+  ]
+}

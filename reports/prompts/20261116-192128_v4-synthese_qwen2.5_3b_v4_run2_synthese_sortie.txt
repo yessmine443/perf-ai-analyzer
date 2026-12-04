@@ -1,0 +1,33 @@
+{
+  "etape1_goulots_a_lister": [
+    "01_Shop_Catalogue",
+    "05_Rapport_Ventes"
+  ],
+  "resume_executif": "La version v2 de l'API e-commerce a introduit des goulots d'épaissesur les endpoints '01_Shop_Catalogue' et '05_Rapport_Ventes'. L'endpoint '01_Shop_Catalogue' a été affecté par une regression induite due à la fonction '02_Recherche', ralentissant le temps de réponse cumulé des requêtes. L'endpoint '05_Rapport_Ventes' est toujours en SLA_DEPASSE et TEMPS_DOMINANT, ce qui indique qu'il nécessite encore des améliorations. La version v2 n'est pas prête à être livrée car ces goulots d'épaissesur persistent.",
+  "goulots_principaux": [
+    {
+      "endpoint": "01_Shop_Catalogue",
+      "explication": "La cause principale est la fonction '02_Recherche', qui a ralenti le temps de réponse cumulé des requêtes, passant de 25.0 ms à 32.0 ms (x1.28) pour 18.8 % des requêtes."
+    },
+    {
+      "endpoint": "05_Rapport_Ventes",
+      "explication": "L'endpoint '05_Rapport_Ventes' est toujours en SLA_DEPASSE et TEMPS_DOMINANT, ce qui indique qu'il nécessite encore des améliorations."
+    }
+  ],
+  "recommandations": [
+    {
+      "action": "Améliorer la fonction '02_Recherche' pour réduire le temps de réponse cumulé.",
+      "priorite": "haute",
+      "endpoint": "01_Shop_Catalogue"
+    },
+    {
+      "action": "Évaluer et potentiellement optimiser l'endpoint '05_Rapport_Ventes', en particulier pour réduire le temps de réponse cumulé.",
+      "priorite": "moyenne",
+      "endpoint": "05_Rapport_Ventes"
+    }
+  ],
+  "limites": [
+    "Le verdict 'REGRESSION_PROBABLE' sur l'endpoint '04_Commande' n'est pas concluant, ce qui peut affecter la fiabilité de cette recommandation.",
+    "Les constats SLA_DEPASSE et TEMPS_DOMINANT persistants sur l'endpoint '05_Rapport_Ventes' nécessitent une approche plus approfondie pour identifier les causes sous-jacentes."
+  ]
+}

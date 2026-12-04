@@ -1,0 +1,199 @@
+{
+  "meta": {
+    "fournisseur": "ollama",
+    "modele": "qwen2.5:3b",
+    "mode": "v4",
+    "version_prompt": "v4",
+    "date": "2026-11-16 19:21",
+    "duree_s": 413.2,
+    "stats": {
+      "tokens_entree": 12076,
+      "tokens_sortie": 2468
+    }
+  },
+  "rapport": {
+    "resume_executif": "La version v2 de l'API e-commerce a introduit des goulots d'épaissesur les endpoints '01_Shop_Catalogue' et '05_Rapport_Ventes'. L'endpoint '01_Shop_Catalogue' a été affecté par une regression induite due à la fonction '02_Recherche', ralentissant le temps de réponse cumulé des requêtes. L'endpoint '05_Rapport_Ventes' est toujours en SLA_DEPASSE et TEMPS_DOMINANT, ce qui indique qu'il nécessite encore des améliorations. La version v2 n'est pas prête à être livrée car ces goulots d'épaissesur persistent.",
+    "conclusions": [
+      {
+        "etape1_verdict_statistique": "AMELIORATION",
+        "etape2_verdict_est_une_regression": false,
+        "etape3_examen_contentions": [
+          {
+            "cause": "02_Recherche",
+            "verdict_de_la_cause": "REGRESSION",
+            "cause_en_regression": true
+          }
+        ],
+        "etape3b_causes_en_regression": [
+          "02_Recherche"
+        ],
+        "etape4_constats_v1": [
+          "TEMPS_DOMINANT"
+        ],
+        "etape4_constats_v2": [
+          "CONTENTION"
+        ],
+        "etape5_contient_SLA_DEPASSE": false,
+        "etape5_contient_TEMPS_DOMINANT": true,
+        "endpoint": "01_Shop_Catalogue",
+        "classification": "REGRESSION_INDUITE",
+        "est_goulot": true,
+        "cause_racine": "02_Recherche",
+        "justification": "La cause de regression induite est due à la fonction '02_Recherche', qui ralentit le temps de réponse cumulé des requêtes, passant de 25.0 ms à 32.0 ms (x1.28) pour 18.8 % des requêtes.",
+        "chiffres_cites": [
+          32.0,
+          47.0
+        ],
+        "confiance": "haute"
+      },
+      {
+        "etape1_verdict_statistique": "REGRESSION",
+        "etape2_verdict_est_une_regression": true,
+        "etape3_examen_contentions": [
+          {
+            "cause": "01_Shop_Catalogue",
+            "verdict_de_la_cause": "AMELIORATION",
+            "cause_en_regression": false
+          }
+        ],
+        "etape3b_causes_en_regression": [],
+        "etape4_constats_v1": [],
+        "etape4_constats_v2": [
+          "[CONTENTION] ralentit quand 01_Shop_Catalogue est en cours : médiane 32.0 ms au lieu de 20.0 ms (x1.6), situation rencontrée par 20.9 % de ses requêtes"
+        ],
+        "etape5_contient_SLA_DEPASSE": false,
+        "etape5_contient_TEMPS_DOMINANT": false,
+        "endpoint": "02_Recherche",
+        "classification": "REGRESSION_INDUITE",
+        "est_goulot": false,
+        "cause_racine": "01_Shop_Catalogue",
+        "justification": "L'endpoint 02_Recherche a été affecté par la cause de l'élément '01_Shop_Catalogue', qui est en regression. La latence moyenne a augmenté de 32.0 ms à 20.0 ms, ce qui correspond au delta_p50_pct de 185.7 %.",
+        "chiffres_cites": [
+          185.7,
+          200.0
+        ],
+        "confiance": "haute"
+      },
+      {
+        "etape1_verdict_statistique": "REGRESSION",
+        "etape2_verdict_est_une_regression": true,
+        "etape3_examen_contentions": [
+          {
+            "cause": "01_Shop_Catalogue",
+            "verdict_de_la_cause": "AMELIORATION",
+            "cause_en_regression": false
+          },
+          {
+            "cause": "02_Recherche",
+            "verdict_de_la_cause": "REGRESSION",
+            "cause_en_regression": true
+          }
+        ],
+        "etape3b_causes_en_regression": [
+          "02_Recherche"
+        ],
+        "etape4_constats_v1": [
+          "[CONTENTION] ralentit quand 01_Shop_Catalogue est en cours : médiane 13.0 ms au lieu de 8.0 ms (x1.62), situation rencontrée par 28.8 % de ses requêtes",
+          "[CONTENTION] ralentit quand 02_Recherche est en cours : médiane 11.0 ms au lieu de 8.0 ms (x1.38), situation rencontrée par 6.2 % de ses requêtes"
+        ],
+        "etape4_constats_v2": [
+          "[PICS] 5.1 % des requêtes dépassent 3 x la médiane (9.0 ms) : comportement irrégulier, probablement deux régimes",
+          "[CONTENTION] ralentit quand 01_Shop_Catalogue est en cours : médiane 16.0 ms au lieu de 8.0 ms (x2.0), situation rencontrée par 23.7 % de ses requêtes",
+          "[CONTENTION] ralentit quand 02_Recherche est en cours : médiane 18.0 ms au lieu de 8.0 ms (x2.25), situation rencontrée par 21.5 % de ses requêtes"
+        ],
+        "etape5_contient_SLA_DEPASSE": false,
+        "etape5_contient_TEMPS_DOMINANT": false,
+        "endpoint": "03_Fiche_Produit",
+        "classification": "REGRESSION_INDUITE",
+        "est_goulot": false,
+        "cause_racine": "02_Recherche",
+        "justification": "La cause de la regression induite est le '02_Recherche' avec une médiane d'attente de 18.0 ms, ce qui représente une augmentation de 2.25 par rapport à l'état précédent (8.0 ms). Cette augmentation est due au comportement irrégulier du système lorsqu'il gère la requête '02_Recherche'.",
+        "chiffres_cites": [
+          13.0,
+          11.0,
+          16.0,
+          18.0
+        ],
+        "confiance": "haute"
+      },
+      {
+        "etape1_verdict_statistique": "REGRESSION_PROBABLE",
+        "etape2_verdict_est_une_regression": true,
+        "etape3_examen_contentions": [],
+        "etape3b_causes_en_regression": [],
+        "etape4_constats_v1": [
+          "ERREURS"
+        ],
+        "etape4_constats_v2": [
+          "ERREURS"
+        ],
+        "etape5_contient_SLA_DEPASSE": false,
+        "etape5_contient_TEMPS_DOMINANT": false,
+        "endpoint": "04_Commande",
+        "classification": "REGRESSION_PROBABLE",
+        "est_goulot": false,
+        "cause_racine": "propre code",
+        "justification": "La classification est REGRESSION_PROBABLE en raison du verdict_statistique v2. Il n'y a pas de causes en regression dans les contentions_v2, et aucun constat SLA_DEPASSE ou TEMPS_DOMINANT.",
+        "chiffres_cites": [
+          1.01,
+          3.28
+        ],
+        "confiance": "moyenne"
+      },
+      {
+        "etape1_verdict_statistique": "NON_CONCLUANT",
+        "etape2_verdict_est_une_regression": false,
+        "etape3_examen_contentions": [],
+        "etape3b_causes_en_regression": [],
+        "etape4_constats_v1": [
+          "SLA_DEPASSE",
+          "TEMPS_DOMINANT"
+        ],
+        "etape4_constats_v2": [
+          "SLA_DEPASSE",
+          "TEMPS_DOMINANT"
+        ],
+        "etape5_contient_SLA_DEPASSE": true,
+        "etape5_contient_TEMPS_DOMINANT": true,
+        "endpoint": "05_Rapport_Ventes",
+        "classification": "STABLE",
+        "est_goulot": true,
+        "cause_racine": "propre code",
+        "justification": "La classification est STABLE en raison de la constante non-conclusion des verdicts statistiques. Les constats de SLA_DEPASSE et TEMPS_DOMINANT sont présents dans les constats v1 et v2, ce qui confirme l'impact sur le service.",
+        "chiffres_cites": [
+          303.0,
+          304.5,
+          1263.2,
+          1541.2
+        ],
+        "confiance": "haute"
+      }
+    ],
+    "goulots_principaux": [
+      {
+        "endpoint": "01_Shop_Catalogue",
+        "explication": "La cause principale est la fonction '02_Recherche', qui a ralenti le temps de réponse cumulé des requêtes, passant de 25.0 ms à 32.0 ms (x1.28) pour 18.8 % des requêtes."
+      },
+      {
+        "endpoint": "05_Rapport_Ventes",
+        "explication": "L'endpoint '05_Rapport_Ventes' est toujours en SLA_DEPASSE et TEMPS_DOMINANT, ce qui indique qu'il nécessite encore des améliorations."
+      }
+    ],
+    "recommandations": [
+      {
+        "action": "Améliorer la fonction '02_Recherche' pour réduire le temps de réponse cumulé.",
+        "priorite": "haute",
+        "endpoint": "01_Shop_Catalogue"
+      },
+      {
+        "action": "Évaluer et potentiellement optimiser l'endpoint '05_Rapport_Ventes', en particulier pour réduire le temps de réponse cumulé.",
+        "priorite": "moyenne",
+        "endpoint": "05_Rapport_Ventes"
+      }
+    ],
+    "limites": [
+      "Le verdict 'REGRESSION_PROBABLE' sur l'endpoint '04_Commande' n'est pas concluant, ce qui peut affecter la fiabilité de cette recommandation.",
+      "Les constats SLA_DEPASSE et TEMPS_DOMINANT persistants sur l'endpoint '05_Rapport_Ventes' nécessitent une approche plus approfondie pour identifier les causes sous-jacentes."
+    ]
+  }
+}

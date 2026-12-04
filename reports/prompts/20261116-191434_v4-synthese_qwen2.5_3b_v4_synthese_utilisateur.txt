@@ -1,0 +1,211 @@
+Voici les conclusions par endpoint, la liste des goulots et les profils v2 :
+
+```json
+{
+ "contexte": {
+  "application": "API e-commerce (boutique Orebi) testée en version v1 puis v2",
+  "charge": "30 utilisateurs virtuels pendant 180 s, plus 2 administrateurs ; 30 s de montée en charge exclues",
+  "objectif_sla": "p95 <= 500 ms",
+  "unites": "temps en millisecondes, variations en pourcentage, taux d'erreurs en pourcentage"
+ },
+ "conclusions": [
+  {
+   "etape1_verdict_statistique": "AMELIORATION",
+   "etape2_verdict_est_une_regression": false,
+   "etape3_examen_contentions": [
+    {
+     "cause": "02_Recherche",
+     "verdict_de_la_cause": "REGRESSION",
+     "cause_en_regression": true
+    }
+   ],
+   "etape3b_causes_en_regression": [
+    "02_Recherche"
+   ],
+   "etape4_constats_v1": [
+    "TEMPS_DOMINANT"
+   ],
+   "etape4_constats_v2": [
+    "CONTENTION"
+   ],
+   "etape5_contient_SLA_DEPASSE": false,
+   "etape5_contient_TEMPS_DOMINANT": true,
+   "endpoint": "01_Shop_Catalogue",
+   "classification": "REGRESSION_INDUITE",
+   "est_goulot": true,
+   "cause_racine": "02_Recherche",
+   "justification": "La cause de regression '02_Recherche' est responsable d'une amélioration du temps de réponse cumulé des utilisateurs, ce qui induit une regression dans l'endpoint.",
+   "chiffres_cites": [
+    35.0,
+    25.0,
+    -28.6,
+    -15.9,
+    -7.1,
+    43.0,
+    38.0
+   ],
+   "confiance": "haute"
+  },
+  {
+   "etape1_verdict_statistique": "REGRESSION",
+   "etape2_verdict_est_une_regression": true,
+   "etape3_examen_contentions": [
+    {
+     "cause": "01_Shop_Catalogue",
+     "verdict_de_la_cause": "AMELIORATION",
+     "cause_en_regression": false
+    }
+   ],
+   "etape3b_causes_en_regression": [],
+   "etape4_constats_v1": [],
+   "etape4_constats_v2": [
+    "[CONTENTION] ralentit quand 01_Shop_Catalogue est en cours : médiane 32.0 ms au lieu de 20.0 ms (x1.6), situation rencontrée par 20.9 % de ses requêtes"
+   ],
+   "etape5_contient_SLA_DEPASSE": false,
+   "etape5_contient_TEMPS_DOMINANT": false,
+   "endpoint": "02_Recherche",
+   "classification": "REGRESSION_INDUITE",
+   "est_goulot": false,
+   "cause_racine": "01_Shop_Catalogue",
+   "justification": "L'endpoint 02_Recherche a été affecté par la cause de l'élément '01_Shop_Catalogue', qui est en regression. La latence moyenne a augmenté de 32.0 ms à 20.0 ms, ce qui correspond au delta_p50_pct de 185.7 %.",
+   "chiffres_cites": [
+    185.7,
+    200.0
+   ],
+   "confiance": "haute"
+  },
+  {
+   "etape1_verdict_statistique": "REGRESSION",
+   "etape2_verdict_est_une_regression": true,
+   "etape3_examen_contentions": [
+    {
+     "cause": "01_Shop_Catalogue",
+     "verdict_de_la_cause": "AMELIORATION",
+     "cause_en_regression": false
+    },
+    {
+     "cause": "02_Recherche",
+     "verdict_de_la_cause": "REGRESSION",
+     "cause_en_regression": true
+    }
+   ],
+   "etape3b_causes_en_regression": [
+    "02_Recherche"
+   ],
+   "etape4_constats_v1": [
+    "[CONTENTION] ralentit quand 01_Shop_Catalogue est en cours : médiane 13.0 ms au lieu de 8.0 ms (x1.62), situation rencontrée par 28.8 % de ses requêtes",
+    "[CONTENTION] ralentit quand 02_Recherche est en cours : médiane 11.0 ms au lieu de 8.0 ms (x1.38), situation rencontrée par 6.2 % de ses requêtes"
+   ],
+   "etape4_constats_v2": [
+    "[PICS] 5.1 % des requêtes dépassent 3 x la médiane (9.0 ms) : comportement irrégulier, probablement deux régimes",
+    "[CONTENTION] ralentit quand 01_Shop_Catalogue est en cours : médiane 16.0 ms au lieu de 8.0 ms (x2.0), situation rencontrée par 23.7 % de ses requêtes",
+    "[CONTENTION] ralentit quand 02_Recherche est en cours : médiane 18.0 ms au lieu de 8.0 ms (x2.25), situation rencontrée par 21.5 % de ses requêtes"
+   ],
+   "etape5_contient_SLA_DEPASSE": false,
+   "etape5_contient_TEMPS_DOMINANT": false,
+   "endpoint": "03_Fiche_Produit",
+   "classification": "REGRESSION_INDUITE",
+   "est_goulot": false,
+   "cause_racine": "02_Recherche",
+   "justification": "La cause de la regression induite est le '02_Recherche' avec une médiane d'attente de 18.0 ms, ce qui représente une augmentation de 2.25 par rapport à l'état précédent (8.0 ms). Cette augmentation est due au comportement irrégulier du système lorsqu'il gère la requête '02_Recherche'.",
+   "chiffres_cites": [
+    13.0,
+    11.0,
+    16.0,
+    18.0
+   ],
+   "confiance": "haute"
+  },
+  {
+   "etape1_verdict_statistique": "REGRESSION_PROBABLE",
+   "etape2_verdict_est_une_regression": true,
+   "etape3_examen_contentions": [],
+   "etape3b_causes_en_regression": [],
+   "etape4_constats_v1": [
+    "ERREURS"
+   ],
+   "etape4_constats_v2": [
+    "ERREURS"
+   ],
+   "etape5_contient_SLA_DEPASSE": false,
+   "etape5_contient_TEMPS_DOMINANT": false,
+   "endpoint": "04_Commande",
+   "classification": "REGRESSION_PROBABLE",
+   "est_goulot": false,
+   "cause_racine": "propre code",
+   "justification": "La classification est REGRESSION_PROBABLE en raison du verdict_statistique v2. Il n'y a pas de causes en regression dans les contentions_v2, et aucun constat SLA_DEPASSE ou TEMPS_DOMINANT.",
+   "chiffres_cites": [
+    1.01,
+    3.28
+   ],
+   "confiance": "moyenne"
+  },
+  {
+   "etape1_verdict_statistique": "NON_CONCLUANT",
+   "etape2_verdict_est_une_regression": false,
+   "etape3_examen_contentions": [],
+   "etape3b_causes_en_regression": [],
+   "etape4_constats_v1": [
+    "SLA_DEPASSE",
+    "TEMPS_DOMINANT"
+   ],
+   "etape4_constats_v2": [
+    "SLA_DEPASSE",
+    "TEMPS_DOMINANT"
+   ],
+   "etape5_contient_SLA_DEPASSE": true,
+   "etape5_contient_TEMPS_DOMINANT": true,
+   "endpoint": "05_Rapport_Ventes",
+   "classification": "STABLE",
+   "est_goulot": true,
+   "cause_racine": "propre code",
+   "justification": "La classification est STABLE en raison de la constante non-conclusion des verdicts statistiques. Les constats de SLA_DEPASSE et TEMPS_DOMINANT sont présents dans les constats v1 et v2, ce qui confirme l'impact sur le service.",
+   "chiffres_cites": [
+    303.0,
+    304.5,
+    1263.2,
+    1541.2
+   ],
+   "confiance": "haute"
+  }
+ ],
+ "endpoints_marques_goulot": [
+  "01_Shop_Catalogue",
+  "05_Rapport_Ventes"
+ ],
+ "profils_v2": {
+  "01_Shop_Catalogue": {
+   "p95_ms": 43.0,
+   "time_share_pct": 21.7,
+   "spike_rate_pct": 0.2,
+   "error_rate_pct": 0.0
+  },
+  "02_Recherche": {
+   "p95_ms": 48.0,
+   "time_share_pct": 19.9,
+   "spike_rate_pct": 1.6,
+   "error_rate_pct": 0.0
+  },
+  "03_Fiche_Produit": {
+   "p95_ms": 28.0,
+   "time_share_pct": 9.1,
+   "spike_rate_pct": 5.1,
+   "error_rate_pct": 0.0
+  },
+  "04_Commande": {
+   "p95_ms": 109.0,
+   "time_share_pct": 18.8,
+   "spike_rate_pct": 0.0,
+   "error_rate_pct": 3.28
+  },
+  "05_Rapport_Ventes": {
+   "p95_ms": 1541.2,
+   "time_share_pct": 30.4,
+   "spike_rate_pct": 10.7,
+   "error_rate_pct": 0.0
+  }
+ }
+}
+```
+
+Rédige la synthèse.

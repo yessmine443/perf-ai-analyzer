@@ -1,0 +1,33 @@
+{
+  "etape1_goulots_a_lister": [
+    "01_Shop_Catalogue",
+    "05_Rapport_Ventes"
+  ],
+  "resume_executif": "La version v2 de l'API e-commerce a introduit des améliorations notables dans certains endpoints, mais a également conduit à des goulots d'étranglement significatifs. Les principaux goulots sont '01_Shop_Catalogue' et '05_Rapport_Ventes'. Ces deux endpoints ont été affectés par la cause de l'élément '02_Recherche', qui a entraîné une augmentation du temps de réponse cumulé des utilisateurs. La version v2 est livrable, mais nécessite des améliorations spécifiques sur les endpoints concernés.",
+  "goulots_principaux": [
+    {
+      "endpoint": "01_Shop_Catalogue",
+      "explication": "La cause de regression '02_Recherche' a entraîné une augmentation du temps de réponse cumulé des utilisateurs, ce qui induit une regression dans l'endpoint. La médiane d'attente est passée de 8.0 ms à 16.0 ms (x2.0)."
+    },
+    {
+      "endpoint": "05_Rapport_Ventes",
+      "explication": "La cause de regression induite est le '02_Recherche', avec une médiane d'attente de 18.0 ms, ce qui représente une augmentation de 2.25 par rapport à l'état précédent (8.0 ms). Cette augmentation est due au comportement irrégulier du système lorsqu'il gère la requête '02_Recherche'."
+    }
+  ],
+  "recommandations": [
+    {
+      "action": "Réduire le temps de réponse cumulé sur l'endpoint '01_Shop_Catalogue' en corrigeant les problèmes de comportement irrégulier du système lorsqu'il gère la requête '02_Recherche'.",
+      "priorite": "haute",
+      "endpoint": "01_Shop_Catalogue"
+    },
+    {
+      "action": "Réduire le temps de réponse cumulé sur l'endpoint '05_Rapport_Ventes' en corrigeant les problèmes de comportement irrégulier du système lorsqu'il gère la requête '02_Recherche'.",
+      "priorite": "haute",
+      "endpoint": "05_Rapport_Ventes"
+    }
+  ],
+  "limites": [
+    "Les constats v1 et v2 indiquent une augmentation du temps de réponse cumulé sur les endpoints '01_Shop_Catalogue' et '05_Rapport_Ventes'. Cependant, la cause exacte des goulots d'étranglement n'est pas clairement établie. Les constats v2 indiquent une augmentation du temps de réponse cumulé sur les endpoints '01_Shop_Catalogue' et '05_Rapport_Ventes', mais l'étendue exacte des problèmes reste incertaine.",
+    "Les constats v2 indiquent une augmentation du temps de réponse cumulé sur les endpoints '01_Shop_Catalogue' et '05_Rapport_Ventes'. Cependant, la cause exacte des goulots d'étranglement n'est pas clairement établie. Les constats v2 indiquent une augmentation du temps de réponse cumulé sur les endpoints '01_Shop_Catalogue' et '05_Rapport_Ventes', mais l'étendue exacte des problèmes reste incertaine."
+  ]
+}

@@ -1,0 +1,64 @@
+Applique la procédure à l'endpoint 02_Recherche :
+
+```json
+{
+ "endpoint": "02_Recherche",
+ "verdict_statistique": "REGRESSION",
+ "contentions_v2": [
+  {
+   "cause": "01_Shop_Catalogue",
+   "verdict_statistique_de_la_cause": "AMELIORATION"
+  }
+ ],
+ "types_de_constats_v1": [],
+ "types_de_constats_v2": [
+  "CONTENTION"
+ ],
+ "mesures": {
+  "verdict_statistique": "REGRESSION",
+  "latence_v1_vers_v2": {
+   "p50_v1": 7.0,
+   "p50_v2": 21.0,
+   "delta_p50_pct": 200.0,
+   "ic95_delta_p50_pct": [
+    185.7,
+    200.0
+   ],
+   "p90_v1": 12.0,
+   "p90_v2": 40.0,
+   "delta_p90_pct": 233.3,
+   "ic95_delta_p90_pct": [
+    185.7,
+    263.6
+   ],
+   "mannwhitney_p": 0.0,
+   "cliff_delta": 0.962,
+   "verdict": "REGRESSION"
+  },
+  "erreurs_v1_vers_v2": {
+   "errors_v1": 0,
+   "errors_v2": 0,
+   "rate_v1_pct": 0.0,
+   "rate_v2_pct": 0.0,
+   "fisher_p": 1.0,
+   "verdict": "STABLE"
+  },
+  "profil_v1": {
+   "p95_ms": 17.0,
+   "time_share_pct": 7.1,
+   "spike_rate_pct": 1.7,
+   "error_rate_pct": 0.0
+  },
+  "profil_v2": {
+   "p95_ms": 48.0,
+   "time_share_pct": 19.9,
+   "spike_rate_pct": 1.6,
+   "error_rate_pct": 0.0
+  },
+  "constats_v1": [],
+  "constats_v2": [
+   "[CONTENTION] ralentit quand 01_Shop_Catalogue est en cours : médiane 32.0 ms au lieu de 20.0 ms (x1.6), situation rencontrée par 20.9 % de ses requêtes"
+  ]
+ }
+}
+```

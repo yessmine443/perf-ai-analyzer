@@ -1,0 +1,31 @@
+{
+ "etape1_verdict_statistique": "AMELIORATION",
+ "etape2_verdict_est_une_regression": false,
+ "etape3_examen_contentions": [
+  {
+   "cause": "02_Recherche",
+   "verdict_de_la_cause": "REGRESSION",
+   "cause_en_regression": true
+  }
+ ],
+ "etape3b_causes_en_regression": ["02_Recherche"],
+ "etape4_constats_v1": ["TEMPS_DOMINANT"],
+ "etape4_constats_v2": ["CONTENTION"],
+ "etape5_contient_SLA_DEPASSE": false,
+ "etape5_contient_TEMPS_DOMINANT": true,
+ "endpoint": "01_Shop_Catalogue",
+ "classification": "REGRESSION_INDUITE",
+ "est_goulot": true,
+ "cause_racine": "02_Recherche",
+ "justification": "La cause de regression '02_Recherche' est responsable d'une amélioration du temps de réponse cumulé des utilisateurs, ce qui induit une regression dans l'endpoint.",
+ "chiffres_cites": [
+  35.0,
+  25.0,
+  -28.6,
+  -15.9,
+  -7.1,
+  43.0,
+  38.0
+ ],
+ "confiance": "haute"
+}

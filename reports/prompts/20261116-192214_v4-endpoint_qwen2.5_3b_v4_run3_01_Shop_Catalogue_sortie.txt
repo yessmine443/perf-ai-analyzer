@@ -1,0 +1,26 @@
+{
+ "etape1_verdict_statistique": "AMELIORATION",
+ "etape2_verdict_est_une_regression": false,
+ "etape3_examen_contentions": [
+  {
+   "cause": "02_Recherche",
+   "verdict_de_la_cause": "REGRESSION",
+   "cause_en_regression": true
+  }
+ ],
+ "etape3b_causes_en_regression": ["02_Recherche"],
+ "etape4_constats_v1": ["TEMPS_DOMINANT"],
+ "etape4_constats_v2": ["CONTENTION"],
+ "etape5_contient_SLA_DEPASSE": false,
+ "etape5_contient_TEMPS_DOMINANT": true,
+ "endpoint": "01_Shop_Catalogue",
+ "classification": "REGRESSION_INDUITE",
+ "est_goulot": true,
+ "cause_racine": "02_Recherche",
+ "justification": "La cause de regression induite est due à la fonction '02_Recherche', qui ralentit le temps de réponse cumulé des requêtes, passant de 25.0 ms à 32.0 ms (x1.28) pour 18.8 % des requêtes.",
+ "chiffres_cites": [
+  32.0,
+  47.0
+ ],
+ "confiance": "haute"
+}

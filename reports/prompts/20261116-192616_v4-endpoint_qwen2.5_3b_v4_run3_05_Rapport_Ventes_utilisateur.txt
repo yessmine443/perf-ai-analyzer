@@ -1,0 +1,71 @@
+Applique la procédure à l'endpoint 05_Rapport_Ventes :
+
+```json
+{
+ "endpoint": "05_Rapport_Ventes",
+ "verdict_statistique": "NON_CONCLUANT",
+ "contentions_v2": [],
+ "types_de_constats_v1": [
+  "PICS",
+  "SLA_DEPASSE",
+  "TEMPS_DOMINANT"
+ ],
+ "types_de_constats_v2": [
+  "PICS",
+  "SLA_DEPASSE",
+  "TEMPS_DOMINANT"
+ ],
+ "mesures": {
+  "verdict_statistique": "NON_CONCLUANT",
+  "latence_v1_vers_v2": {
+   "p50_v1": 303.0,
+   "p50_v2": 304.5,
+   "delta_p50_pct": 0.5,
+   "ic95_delta_p50_pct": [
+    0.0,
+    2.0
+   ],
+   "p90_v1": 313.5,
+   "p90_v2": 1148.1,
+   "delta_p90_pct": 266.2,
+   "ic95_delta_p90_pct": [
+    -48.6,
+    373.1
+   ],
+   "mannwhitney_p": 0.000419,
+   "cliff_delta": 0.253,
+   "verdict": "NON_CONCLUANT"
+  },
+  "erreurs_v1_vers_v2": {
+   "errors_v1": 0,
+   "errors_v2": 0,
+   "rate_v1_pct": 0.0,
+   "rate_v2_pct": 0.0,
+   "fisher_p": 1.0,
+   "verdict": "STABLE"
+  },
+  "profil_v1": {
+   "p95_ms": 1263.2,
+   "time_share_pct": 30.9,
+   "spike_rate_pct": 6.5,
+   "error_rate_pct": 0.0
+  },
+  "profil_v2": {
+   "p95_ms": 1541.2,
+   "time_share_pct": 30.4,
+   "spike_rate_pct": 10.7,
+   "error_rate_pct": 0.0
+  },
+  "constats_v1": [
+   "[SLA_DEPASSE] p95 = 1263.2 ms, au-dessus de l'objectif de 500 ms",
+   "[TEMPS_DOMINANT] 30.9 % du temps de réponse cumulé de tous les utilisateurs",
+   "[PICS] 6.5 % des requêtes dépassent 3 x la médiane (303.0 ms) : comportement irrégulier, probablement deux régimes"
+  ],
+  "constats_v2": [
+   "[SLA_DEPASSE] p95 = 1541.2 ms, au-dessus de l'objectif de 500 ms",
+   "[TEMPS_DOMINANT] 30.4 % du temps de réponse cumulé de tous les utilisateurs",
+   "[PICS] 10.7 % des requêtes dépassent 3 x la médiane (304.5 ms) : comportement irrégulier, probablement deux régimes"
+  ]
+ }
+}
+```

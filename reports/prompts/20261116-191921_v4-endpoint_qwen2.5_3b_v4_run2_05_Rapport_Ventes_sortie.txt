@@ -1,0 +1,22 @@
+{
+    "etape1_verdict_statistique": "NON_CONCLUANT",
+    "etape2_verdict_est_une_regression": false,
+    "etape3_examen_contentions": [],
+    "etape3b_causes_en_regression": [],
+    "etape4_constats_v1": ["SLA_DEPASSE", "TEMPS_DOMINANT"],
+    "etape4_constats_v2": ["SLA_DEPASSE", "TEMPS_DOMINANT"],
+    "etape5_contient_SLA_DEPASSE": true,
+    "etape5_contient_TEMPS_DOMINANT": true,
+    "endpoint": "05_Rapport_Ventes",
+    "classification": "STABLE",
+    "est_goulot": true,
+    "cause_racine": "propre code",
+    "justification": "La classification est STABLE en raison de la constante non-conclusion des verdicts statistiques. Les constats de SLA_DEPASSE et TEMPS_DOMINANT sont présents dans les constats v1 et v2, ce qui confirme l'impact sur le service.",
+    "chiffres_cites": [
+        303.0,
+        304.5,
+        1263.2,
+        1541.2
+    ],
+    "confiance": "haute"
+}

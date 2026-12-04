@@ -1,0 +1,20 @@
+{
+  "etape1_verdict_statistique": "REGRESSION_PROBABLE",
+  "etape2_verdict_est_une_regression": true,
+  "etape3_examen_contentions": [],
+  "etape3b_causes_en_regression": [],
+  "etape4_constats_v1": ["ERREURS"],
+  "etape4_constats_v2": ["ERREURS"],
+  "etape5_contient_SLA_DEPASSE": false,
+  "etape5_contient_TEMPS_DOMINANT": false,
+  "endpoint": "04_Commande",
+  "classification": "REGRESSION_PROBABLE",
+  "est_goulot": false,
+  "cause_racine": "propre code",
+  "justification": "La classification est REGRESSION_PROBABLE en raison du verdict_statistique v2. Il n'y a pas de causes en regression dans les contentions_v2, et aucun constat SLA_DEPASSE ou TEMPS_DOMINANT.",
+  "chiffres_cites": [
+    1.01,
+    3.28
+  ],
+  "confiance": "moyenne"
+}

@@ -1,0 +1,63 @@
+Applique la procédure à l'endpoint 04_Commande :
+
+```json
+{
+ "endpoint": "04_Commande",
+ "verdict_statistique": "REGRESSION_PROBABLE",
+ "contentions_v2": [],
+ "types_de_constats_v1": [
+  "ERREURS"
+ ],
+ "types_de_constats_v2": [
+  "ERREURS"
+ ],
+ "mesures": {
+  "verdict_statistique": "REGRESSION_PROBABLE",
+  "latence_v1_vers_v2": {
+   "p50_v1": 79.0,
+   "p50_v2": 83.0,
+   "delta_p50_pct": 5.1,
+   "ic95_delta_p50_pct": [
+    -1.2,
+    7.8
+   ],
+   "p90_v1": 100.0,
+   "p90_v2": 103.0,
+   "delta_p90_pct": 3.0,
+   "ic95_delta_p90_pct": [
+    0.3,
+    6.1
+   ],
+   "mannwhitney_p": 0.0745,
+   "cliff_delta": 0.073,
+   "verdict": "STABLE"
+  },
+  "erreurs_v1_vers_v2": {
+   "errors_v1": 4,
+   "errors_v2": 13,
+   "rate_v1_pct": 1.01,
+   "rate_v2_pct": 3.28,
+   "fisher_p": 0.0467,
+   "verdict": "REGRESSION_PROBABLE"
+  },
+  "profil_v1": {
+   "p95_ms": 103.0,
+   "time_share_pct": 21.2,
+   "spike_rate_pct": 0.0,
+   "error_rate_pct": 1.01
+  },
+  "profil_v2": {
+   "p95_ms": 109.0,
+   "time_share_pct": 18.8,
+   "spike_rate_pct": 0.0,
+   "error_rate_pct": 3.28
+  },
+  "constats_v1": [
+   "[ERREURS] taux d'erreurs de 1.01 %"
+  ],
+  "constats_v2": [
+   "[ERREURS] taux d'erreurs de 3.28 %"
+  ]
+ }
+}
+```

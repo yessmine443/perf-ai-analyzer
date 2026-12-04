@@ -93,7 +93,7 @@ def main():
         if c["classification"] == stat_verdicts.get(label):
             copies += 1
 
-        cited_text = c["justification"] + " " + " ".join(c["chiffres_cites"])
+        cited_text = c["justification"] + " " + " ".join(str(x) for x in c["chiffres_cites"])
         unknown = sorted({x for x in extract_numbers(cited_text) if not is_known(x, known)})
         hallucinations += [(label, x) for x in unknown]
 
