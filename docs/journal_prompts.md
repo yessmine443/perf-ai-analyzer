@@ -183,6 +183,41 @@ Score 6 / 13 (46,2 %), dont 3 points dus à la cause « propre code » mise pour
 
 **Décision.** La v3 est la meilleure version du prompt, mais les opérations où elle se trompe sont triviales en Python : les décisions (cause, goulot, classification) restent dans le code.
 
+## Prompt v4 — Étapes atomiques (résultat négatif)
+
+**Objectif.** Corriger les deux erreurs systématiques de la v3 : le filtrage des contentions de la recherche et le goulot de la fiche produit.
+
+**Ce qui change par rapport à la v3.**
+
+| Erreur de la v3 | Changement dans la v4 |
+|---|---|
+| Le Shop (en amélioration) passe le filtre de la recherche | Examen de chaque contention une par une : cause, verdict, cause_en_regression (vrai ou faux), puis liste construite |
+| Goulot vrai sans SLA_DEPASSE | Deux questions oui/non avant le goulot : contient SLA_DEPASSE ? contient TEMPS_DOMINANT ? |
+| Constats mal recopiés | Deux listes courtes (v1 et v2) au lieu d'une liste fusionnée |
+| chiffres_cites contient des mots | Le schéma impose des nombres |
+| Synthèse : goulot oublié une fois | Recopie obligatoire de la liste des goulots avant la rédaction |
+
+**Prévisions écrites avant l'exécution.** Recherche et goulot de la fiche corrigés, score de 12 à 13 / 13. **Prévision fausse.**
+
+**Résultat (3 exécutions).** 7,5 / 13 (57,7 %) les trois fois ; 0 chiffre inventé ; 0 contradiction ; goulot hors SLA listé 3 fois sur 3 ; environ 12 000 tokens en entrée et 6 à 8 minutes par rapport.
+
+| Endpoint | Décision (identique aux 3 exécutions) | Juste ? |
+|---|---|---|
+| 01_Shop_Catalogue | REGRESSION_INDUITE, cause 02_Recherche | Non (nouvelle erreur) : étapes justes (etape2 faux), mais règle A appliquée quand même |
+| 02_Recherche | REGRESSION_INDUITE, cause 01_Shop_Catalogue | Non : erreur de la v3 non corrigée |
+| 03_Fiche_Produit | REGRESSION_INDUITE, cause 02_Recherche ; goulot faux | Oui (goulot corrigé) |
+| 04_Commande | REGRESSION_PROBABLE, propre code | Oui |
+| 05_Rapport_Ventes | STABLE, cause propre code ; goulot vrai | Non (nouvelle erreur) : etape1 juste (NON_CONCLUANT), mais règle C ignorée |
+
+**Observations.**
+
+- Erreur inverse de la v3 : les étapes intermédiaires sont justes, mais la décision finale ne les utilise plus.
+- Un prompt plus long et plus détaillé surcharge le modèle de 3 milliards de paramètres : il ne garde plus toutes les conditions d'une règle en même temps.
+- Seule amélioration nette : la recopie obligatoire de la liste des goulots dans la synthèse (goulot hors SLA listé 3 fois sur 3).
+- Coût en hausse de 30 % par rapport à la v3, pour un score en baisse de 19 points.
+
+**Décision.** La v3 reste la meilleure version. Les itérations sur le prompt sont arrêtées : au-delà de la v3, chaque ajout dégrade le résultat. Les décisions (cause, goulot, classification) restent appliquées par Python.
+
 ## Répétabilité (3 exécutions par prompt)
 
 | Prompt | Score moyen | Minimum – maximum | Observation |
