@@ -1,0 +1,20 @@
+{
+ "etape1_verdict_statistique": "REGRESSION",
+ "etape2_verdict_est_une_regression": true,
+ "etape3_causes_en_regression": ["02_Recherche"],
+ "etape4_types_de_constats": [
+  "CONTENTION",
+  "PICS"
+ ],
+ "endpoint": "03_Fiche_Produit",
+ "classification": "REGRESSION_INDUITE",
+ "est_goulot": true,
+ "cause_racine": "02_Recherche",
+ "justification": "La classification est REGRESSION_INDUITE car la cause de contention '02_Recherche' a un verdict_statistique_de_la_cause de REGRESSION. L'est_goulot est vrai car types_de_constats contient SLA_DEPASSE.",
+ "chiffres_cites": [
+  "REGRESSION",
+  "AMELIORATION",
+  "STABLE"
+ ],
+ "confiance": "haute"
+}

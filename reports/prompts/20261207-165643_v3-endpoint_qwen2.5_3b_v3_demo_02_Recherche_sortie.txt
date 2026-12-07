@@ -1,0 +1,15 @@
+{
+ "etape1_verdict_statistique": "REGRESSION",
+ "etape2_verdict_est_une_regression": true,
+ "etape3_causes_en_regression": ["01_Shop_Catalogue"],
+ "etape4_types_de_constats": [
+  "CONTENTION"
+ ],
+ "endpoint": "02_Recherche",
+ "classification": "REGRESSION_INDUITE",
+ "est_goulot": false,
+ "cause_racine": "01_Shop_Catalogue",
+ "justification": "Le verdict_statistique est 'REGRESSION' et il y a une cause de contention en regression ('01_Shop_Catalogue'). Donc la classification est REGRESSION_INDUITE avec 01_Shop_Catalogue comme cause racine.",
+ "chiffres_cites": ["REGRESSION", "AMELIORATION"],
+ "confiance": "haute"
+}
