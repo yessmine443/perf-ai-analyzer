@@ -7,9 +7,9 @@ L'IA coûte peu à générer, mais beaucoup à vérifier.
 | Coût | Valeur mesurée | Source |
 |---|---|---|
 | Argent | 0 € : modèle local (Ollama, Qwen 2.5 3B). L'offre gratuite de Gemini a été refusée pour notre projet, la version payante exigeait une carte bancaire | Mise en place |
-| Temps machine par rapport | 4 à 5 min (prompts v1 à v3), 6 à 8 min (prompt v4), sur 8 cœurs | `reports/journal_prompts.jsonl` |
-| Taille des échanges par rapport | ~3 600 tokens en entrée (v1), ~9 200 (v3), ~12 000 (v4) | `reports/journal_prompts.jsonl` |
-| Total des expériences | [N] appels, [D] min de calcul, [T] tokens | `reports/journal_prompts.jsonl` |
+| Temps machine par rapport | 4 à 6 min (prompts v1 à v3), environ 7 min (prompt v4), sur 8 cœurs | `reports/journal_prompts.jsonl` |
+| Taille des échanges par rapport | ~3 600 tokens en entrée (v1), ~9 500 (v2), ~9 200 (v3), ~12 000 (v4) : le découpage en plusieurs appels répète le contexte | `reports/journal_prompts.jsonl` |
+| Total des expériences | 65 appels, 79,5 min de calcul, 123 704 tokens en entrée et 26 008 en sortie (5 versions de prompt, 3 exécutions chacune) | `reports/journal_prompts.jsonl` |
 | Matériel | 2 à 5 Go de RAM ; le modèle 7B n'a pas pu être testé (stockage et mémoire insuffisants sur la VM) | Mise en place |
 | Mise au point | Plusieurs heures : choix du modèle, carte graphique virtuelle à contourner (×13 en vitesse de lecture une fois le CPU forcé), 5 versions de prompt, validateur | Journal de prompts |
 | Validation humaine | 6 min 24 s pour un rapport, avec une fiche de relecture préparée ; 5 conclusions sur 5 corrigées | `reports/validation_humaine_*.json` |
