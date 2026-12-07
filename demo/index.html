@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Démo — Analyse de performance et détection de régressions</title>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#1d2330;--muted:#667085;--line:#e4e7ec;--accent:#2f5bd3}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+header{background:#101828;color:#fff;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+header h1{font-size:17px;margin:0;font-weight:600}
+header .sub{color:#98a2b3;font-size:13px}
+#busy{font-size:13px;color:#fec84b}
+nav{display:flex;gap:2px;padding:0 24px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto}
+nav button{border:0;background:none;padding:12px 14px;font-size:14px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+nav button.on{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+main{display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:16px;padding:16px 24px}
+@media(max-width:1150px){main{grid-template-columns:1fr}}
+section.tab{display:none}section.tab.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.card h2{font-size:15px;margin:0 0 4px}
+.card h3{font-size:14px;margin:8px 0}
+p.sub{color:var(--muted);margin:0 0 12px}
+.btn{border:1px solid var(--line);background:#fff;padding:7px 12px;border-radius:8px;cursor:pointer;font-size:13px;margin:0 6px 6px 0}
+.btn:hover{border-color:#b2bbc9}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.dur{color:var(--muted);font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;background:#fafbfc}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600;color:#fff;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.svc{border:1px solid var(--line);border-radius:8px;padding:10px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+pre{background:#0b1020;color:#d0d5dd;padding:10px;border-radius:8px;overflow:auto;font-size:12px;max-height:300px;white-space:pre-wrap;word-break:break-word;margin:0}
+#console{max-height:calc(100vh - 230px);min-height:320px}
+.side{position:sticky;top:16px;align-self:start}
+.banner{padding:10px 12px;border-radius:8px;font-weight:600;margin-bottom:12px}
+.ok{background:#ecfdf3;color:#067647}.ko{background:#fef3f2;color:#b42318}.warn{background:#fffaeb;color:#b54708}
+.bar{height:8px;border-radius:4px;background:var(--accent)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+select{padding:6px 8px;border:1px solid var(--line);border-radius:8px;font-size:13px}
+.md{line-height:1.5}.md h1{font-size:18px}.md h2{font-size:15px;margin-top:18px}.md table{margin:8px 0}
+.muted{color:var(--muted)}
+ol li,ul li{margin:4px 0}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Analyse de performance et détection de régressions par IA</h1>
+  <div class="sub">Sujet 11 · perf-ai-analyzer · interface de démonstration</div></div>
+  <div id="busy">Aucune action en cours</div>
+</header>
+<nav>
+  <button data-tab="accueil" class="on">Accueil</button>
+  <button data-tab="sut">1. Système sous test</button>
+  <button data-tab="tests">2. Tests pytest</button>
+  <button data-tab="perf">3. Performance et régressions</button>
+  <button data-tab="goulots">4. Goulots</button>
+  <button data-tab="ia">5. Rapport IA</button>
+  <button data-tab="validation">6. Validation humaine</button>
+</nav>
+<main>
+<div>
+
+<!-- ============================ ACCUEIL -->
+<section class="tab on" id="accueil">
+  <div class="card"><h2>État des services</h2>
+    <p class="sub">Vert : en marche. Les API v1 et v2 sont nécessaires pour l'onglet 1 et le test de fumée ; Ollama pour l'onglet 5.</p>
+    <div class="grid" id="services"></div>
+    <p style="margin-top:10px"><button class="btn" onclick="loadServices()">Actualiser</button></p></div>
+  <div class="card"><h2>La chaîne</h2>
+    <p class="sub">Python calcule, les statistiques décident, l'IA rédige un brouillon, l'humain valide.</p>
+    <ol>
+      <li><b>Système sous test</b> : boutique Orebi et API FastAPI ; la v2 contient des changements injectés (onglet 1).</li>
+      <li><b>Tests unitaires et fonctionnels</b> pytest : nos outils sont-ils justes ? (onglet 2)</li>
+      <li><b>Tirs JMeter</b>, métriques, verdicts statistiques et portail de performance (onglet 3).</li>
+      <li><b>Goulots</b> et contention entre endpoints (onglet 4).</li>
+      <li><b>Brouillon de rapport</b> rédigé par une IA locale, noté contre la grille des étudiants (onglet 5).</li>
+      <li><b>Validation humaine</b> et rapport final, seul document diffusé (onglet 6).</li>
+      <li><b>Outils</b> : Grafana, Kiwi TCMS, GitHub Actions (ci-dessous).</li>
+    </ol></div>
+  <div class="card"><h2>Outils</h2>
+    <p><a href="http://localhost:8001/docs" target="_blank">Documentation de l'API (Swagger)</a> ·
+       <a href="http://localhost:3000" target="_blank">Boutique Orebi</a> ·
+       <a href="http://localhost:3001/d/perf-v1-v2" target="_blank">Grafana</a> ·
+       <a href="https://localhost:8444" target="_blank">Kiwi TCMS</a> ·
+       <a href="https://github.com/yessmine443/perf-ai-analyzer/actions" target="_blank">GitHub Actions</a></p>
+    <button class="btn run" onclick="lancer('grafana')">Démarrer Grafana et charger les résultats</button>
+    <button class="btn run" onclick="lancer('kiwi')">Importer les tests dans Kiwi TCMS</button></div>
+</section>
+
+<!-- ============================ SUT -->
+<section class="tab" id="sut">
+  <div class="card"><h2>Changements injectés dans la v2 (vérité terrain)</h2>
+    <p class="sub">Jamais transmis à l'IA : c'est le corrigé qui permet de juger les analyses.</p>
+    <table><tr><th>Endpoint</th><th>Changement v1 → v2</th><th>Attendu</th></tr>
+      <tr><td>Catalogue</td><td>Attente 20 → 10 ms</td><td>Amélioration</td></tr>
+      <tr><td>Recherche</td><td>Calcul CPU × 5</td><td>Régression</td></tr>
+      <tr><td>Fiche produit</td><td>Aucun</td><td>Stable (mais ralentie par la recherche)</td></tr>
+      <tr><td>Commande</td><td>Erreurs 0,5 % → 4 %</td><td>Régression d'erreurs</td></tr>
+      <tr><td>Rapport des ventes</td><td>Aucun (lent dans les deux versions)</td><td>Goulot, pas une régression</td></tr>
+    </table></div>
+  <div class="card"><h2>Appeler un endpoint en v1 et en v2</h2>
+    <p class="sub">Un seul appel : la différence est invisible à l'œil. C'est le problème que traite le projet.</p>
+    <div id="sut-btns"></div>
+    <div id="sut-out" style="margin-top:10px"></div></div>
+  <div class="card"><h2>Comparer v1 et v2 sur plusieurs appels</h2>
+    <p class="sub">Les versions sont appelées l'une après l'autre. Ne pas lancer pendant un tir JMeter.</p>
+    <button class="btn" onclick="comparer('recherche',30)">Recherche × 30</button>
+    <button class="btn" onclick="comparer('fiche',30)">Fiche produit × 30</button>
+    <button class="btn" onclick="comparer('catalogue',20)">Catalogue × 20</button>
+    <button class="btn" onclick="comparer('commande',100)">Commande × 100</button>
+    <div id="cmp-out" style="margin-top:10px"></div></div>
+</section>
+
+<!-- ============================ TESTS -->
+<section class="tab" id="tests">
+  <div class="card"><h2>Tests unitaires et fonctionnels</h2>
+    <p class="sub">25 tests : détecteur de régressions (8), calcul des métriques (3), API en v1 et v2 (7 × 2).</p>
+    <button class="btn primary run" onclick="lancer('tests', id => resumePytest(id,'tests-out'))">Lancer les tests</button>
+    <span class="dur">≈ 5 s</span>
+    <div id="tests-out" style="margin-top:10px"></div></div>
+  <div class="card"><h2>Portail de performance (pytest)</h2>
+    <p class="sub">Un cas de test par endpoint : REGRESSION = échec, REGRESSION_PROBABLE = avertissement. Évalue la chaîne courte si elle a été lancée, sinon l'analyse rejouée, sinon les tirs de référence.</p>
+    <button class="btn primary run" onclick="lancer('portail', id => resumePytest(id,'portail-out'))">Lancer le portail</button>
+    <span class="dur">≈ 2 s</span>
+    <div id="portail-out" style="margin-top:10px"></div></div>
+</section>
+
+<!-- ============================ PERF -->
+<section class="tab" id="perf">
+  <div class="card"><h2>Lancer une analyse</h2>
+    <p class="sub">La chaîne courte (10 utilisateurs, 60 s) est faite pour la démonstration : ses verdicts sont moins fiables que ceux des tirs de référence (30 utilisateurs, 3 min).</p>
+    <button class="btn run" onclick="lancer('analyse', () => voir('analyse'))">Rejouer l'analyse</button><span class="dur">≈ 10 s</span><br>
+    <button class="btn run" onclick="lancer('fumee')">Test de fumée JMeter</button><span class="dur">≈ 40 s, API v1 requise</span><br>
+    <button class="btn primary run" onclick="lancer('chaine', () => voir('chaine'))">Chaîne v1 → v2</button><span class="dur">≈ 3 min</span><br>
+    <button class="btn run" onclick="lancer('chaine_aa', () => voir('aa'))">Test A/A v1 → v1</button><span class="dur">≈ 3 min</span></div>
+  <div class="card"><h2>Verdicts de régression</h2>
+    <p><select id="src-perf" onchange="loadVerdicts()"></select></p>
+    <div id="verdicts"></div>
+    <p class="muted" style="margin-top:10px">Règles : écart ≥ 10 % sur p50 ou p90 dont tout l'intervalle de confiance (bootstrap) dépasse le seuil, Mann-Whitney p &lt; 0,01, delta de Cliff ≥ 0,147 ; erreurs : écart ≥ 1 point et Fisher p &lt; 0,01.</p></div>
+</section>
+
+<!-- ============================ GOULOTS -->
+<section class="tab" id="goulots">
+  <div class="card"><h2>Goulots d'étranglement et contention</h2>
+    <p class="sub">Un goulot limite les performances, qu'il ait régressé ou non. Une contention montre qu'un endpoint ralentit quand un autre est en cours.</p>
+    <p><select id="src-goulots" onchange="loadGoulots()"></select></p>
+    <div id="goulots-out"></div></div>
+</section>
+
+<!-- ============================ IA -->
+<section class="tab" id="ia">
+  <div class="card"><h2>Scores des versions de prompt</h2>
+    <p class="sub">Chaque version notée trois fois contre la grille des étudiants (13 points).</p>
+    <div id="ia-scores"></div></div>
+  <div class="card"><h2>Générer un brouillon en direct (prompt v3)</h2>
+    <p class="sub">Modèle local Qwen 2.5 3B via Ollama ; aucune donnée ne quitte la machine.</p>
+    <button class="btn primary run" onclick="lancer('ia', loadIA)">Générer et noter</button><span class="dur">≈ 5 min</span>
+    <div id="ia-demo" style="margin-top:10px"></div></div>
+  <div class="card"><h2>Lire un rapport</h2>
+    <p><select id="rapports" onchange="voirFichier(this.value,'rapport-md')"></select></p>
+    <div id="rapport-md" class="md"></div></div>
+</section>
+
+<!-- ============================ VALIDATION -->
+<section class="tab" id="validation">
+  <div class="card"><h2>IA contre décisions humaines</h2><div id="val-out"></div></div>
+  <div class="card"><h2>Documents</h2>
+    <button class="btn" onclick="voirFichier('reports/rapport_final_valide_ollama_qwen2.5_3b.md','val-md')">Rapport final validé</button>
+    <button class="btn" onclick="voirFichier('docs/journal_prompts.md','val-md')">Journal de prompts</button>
+    <button class="btn" onclick="voirFichier('docs/couts_ethique.md','val-md')">Coûts et éthique</button>
+    <button class="btn" onclick="voirFichier('docs/verite_terrain.md','val-md')">Vérité terrain</button>
+    <div id="val-md" class="md" style="margin-top:10px"></div></div>
+</section>
+
+</div>
+
+<!-- ============================ CONSOLE -->
+<aside class="side"><div class="card"><h2>Console</h2>
+  <p class="sub" id="job-label">Sortie des actions en direct.</p>
+  <pre id="console"></pre>
+  <p style="margin-top:8px"><button class="btn" onclick="document.getElementById('console').textContent=''">Effacer</button></p>
+</div></aside>
+</main>
+
+<script>
+const VC={REGRESSION:'#d92d20',REGRESSION_PROBABLE:'#dc6803',REGRESSION_INDUITE:'#b42318',NON_CONCLUANT:'#ca8504',
+  AMELIORATION:'#079455',AMELIORATION_PROBABLE:'#32a46a',STABLE:'#1570ef',INSUFFISANT:'#667085',
+  validee:'#079455',corrigee:'#dc6803',rejetee:'#d92d20',ajoutee:'#1570ef'};
+const badge=v=>`<span class="badge" style="background:${VC[v]||'#667085'}">${esc(v)}</span>`;
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=v=>v===null||v===undefined?'-':v;
+async function api(p,o){const r=await fetch(p,o);const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.detail||('HTTP '+r.status));return j;}
+
+/* ---------- onglets */
+const LOADERS={accueil:loadServices,perf:loadVerdicts,goulots:loadGoulots,ia:loadIA,validation:loadValidation};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===b.dataset.tab));
+  (LOADERS[b.dataset.tab]||(()=>{}))();});
+
+/* ---------- console et actions */
+const con=document.getElementById('console');
+function log(t){con.textContent+=t+'\n';con.scrollTop=con.scrollHeight;}
+function setBusy(label){document.getElementById('busy').textContent=label?'En cours : '+label:'Aucune action en cours';
+  document.getElementById('job-label').textContent=label||'Sortie des actions en direct.';
+  document.querySelectorAll('.run').forEach(b=>b.disabled=!!label);}
+async function lancer(action,after){
+  try{const {id,label}=await api('/api/run/'+action,{method:'POST'});setBusy(label);
+    log(`\n===== ${label} =====`);let since=0;
+    const t=setInterval(async()=>{try{const j=await api(`/api/jobs/${id}?since=${since}`);
+      j.log.forEach(log);since=j.total;
+      if(j.status!=='en_cours'){clearInterval(t);setBusy(null);
+        log(`===== Terminé en ${j.duree_s} s (codes de sortie : ${j.codes.join(', ')}) =====`);
+        if(after)after(id);}
+    }catch(e){log('Erreur : '+e.message);}},1000);
+  }catch(e){log('⚠ '+e.message);}}
+
+/* ---------- accueil */
+async function loadServices(){try{const s=await api('/api/status');
+  const names={api_v1:'API v1',api_v2:'API v2',ollama:'Ollama (IA)',grafana:'Grafana',kiwi:'Kiwi TCMS',orebi:'Boutique Orebi'};
+  document.getElementById('services').innerHTML=Object.entries(names).map(([k,n])=>{const x=s[k]||{};
+    return `<div class="svc"><span class="dot" style="background:${x.ok?'#079455':'#d92d20'}"></span><b>${n}</b><div class="muted">${esc(x.detail)}</div></div>`}).join('');
+  if(s.action_en_cours)document.getElementById('busy').textContent='En cours : '+s.action_en_cours;
+}catch(e){document.getElementById('services').textContent='Serveur de démo injoignable : '+e.message;}}
+
+/* ---------- système sous test */
+const SUTK={health:'Santé',catalogue:'Catalogue',fiche:'Fiche produit 1001',inconnu:'Produit inconnu',
+  recherche:'Recherche « bag »',commande:'Commande',rapport:'Rapport des ventes'};
+document.getElementById('sut-btns').innerHTML=Object.entries(SUTK).map(([k,n])=>`<button class="btn" onclick="appel('${k}')">${n}</button>`).join('');
+async function appel(k){const out=document.getElementById('sut-out');out.textContent='Appel en cours…';
+  const res=[];for(const v of ['v1','v2']){res.push(await api(`/api/sut/${v}/${k}`).catch(e=>({erreur:e.message})));}
+  out.innerHTML='<div class="cols">'+res.map((r,i)=>`<div><h3>${['v1','v2'][i]}</h3>`+(r.erreur
+    ?`<p style="color:#b42318">${esc(r.erreur)}</p>`
+    :`<p><b>HTTP ${r.status}</b> · ${r.ms} ms</p><pre>${esc(JSON.stringify(r.body,null,1).slice(0,2500))}</pre>`)+'</div>').join('')+'</div>';}
+async function comparer(k,n){const out=document.getElementById('cmp-out');out.textContent=`Mesure en cours (${n} appels par version)…`;
+  try{const r=await api(`/api/sut-compare/${k}?n=${n}`);const max=Math.max(r.v1.moyenne_ms,r.v2.moyenne_ms)||1;
+    const ratio=(r.v2.moyenne_ms/(r.v1.moyenne_ms||1)).toFixed(2);
+    out.innerHTML=`<table><tr><th>Version</th><th>Moyenne</th><th>Médiane</th><th>p90</th><th>Erreurs</th><th style="width:30%"></th></tr>`+
+      ['v1','v2'].map(v=>`<tr><td><b>${v}</b></td><td class="num">${r[v].moyenne_ms} ms</td><td class="num">${r[v].mediane_ms} ms</td><td class="num">${r[v].p90_ms} ms</td>
+      <td class="num">${r[v].erreurs} / ${r[v].n} (${r[v].taux_erreurs_pct} %)</td>
+      <td><div class="bar" style="width:${100*r[v].moyenne_ms/max}%;background:${v==='v1'?'#98a2b3':'#2f5bd3'}"></div></td></tr>`).join('')+
+      `</table><p class="muted">Temps moyen v2 / v1 : × ${ratio}. Une seule série ne prouve rien : la décision se prend avec les tirs JMeter et les tests statistiques (onglet 3).</p>`;
+  }catch(e){out.innerHTML=`<p style="color:#b42318">${esc(e.message)}</p>`;}}
+
+/* ---------- pytest */
+async function resumePytest(id,target){const j=await api(`/api/jobs/${id}`);
+  const line=[...j.log].reverse().find(l=>/\d+ (passed|failed)/.test(l))||'Pas de résumé pytest';
+  const failed=/failed/.test(line);
+  const fails=j.log.filter(l=>l.startsWith('FAILED')).map(l=>`<li>${esc(l.split(' - ')[0].replace('FAILED ',''))}</li>`).join('');
+  document.getElementById(target).innerHTML=`<div class="banner ${failed?'ko':'ok'}">${esc(line.replace(/=/g,'').trim())}</div>${fails?'<ul>'+fails+'</ul>':''}`;}
+
+/* ---------- sources de résultats */
+const SRC={reference:'Tirs de référence (30 utilisateurs, 3 min)',analyse:'Analyse rejouée',chaine:'Chaîne courte v1 → v2 (démo)',aa:'Test A/A court (démo)'};
+['src-perf','src-goulots'].forEach(id=>document.getElementById(id).innerHTML=Object.entries(SRC).map(([k,n])=>`<option value="${k}">${n}</option>`).join(''));
+function voir(src){document.getElementById('src-perf').value=src;document.getElementById('src-goulots').value=src;loadVerdicts();}
+
+async function loadVerdicts(){const src=document.getElementById('src-perf').value;const out=document.getElementById('verdicts');
+  const d=await api('/api/results/'+src);
+  if(!d.disponible){out.innerHTML='<p class="muted">Résultats absents : lancez l\'action correspondante ci-dessus.</p>';return;}
+  const eps=d.comparison.endpoints;
+  const regs=Object.keys(eps).filter(k=>eps[k].verdict==='REGRESSION');
+  const probs=Object.keys(eps).filter(k=>eps[k].verdict==='REGRESSION_PROBABLE');
+  out.innerHTML=`<div class="banner ${regs.length?'ko':probs.length?'warn':'ok'}">Portail de performance : ${regs.length?'ÉCHEC, régression(s) : '+regs.join(', '):'SUCCÈS'}${probs.length?' · à surveiller : '+probs.join(', '):''}</div>
+  <table><tr><th>Endpoint</th><th>Verdict</th><th>p50 v1 → v2 (ms)</th><th>p90 v1 → v2 (ms)</th><th>IC95 Δp90</th><th>Mann-Whitney p</th><th>Erreurs (Fisher p)</th></tr>`+
+  Object.entries(eps).map(([k,e])=>{const l=e.latence||{},r=e.erreurs||{},ic=l.ic95_delta_p90_pct;
+    return `<tr><td>${k}</td><td>${badge(e.verdict)}</td><td class="num">${fmt(l.p50_v1)} → ${fmt(l.p50_v2)} (${fmt(l.delta_p50_pct)} %)</td>
+    <td class="num">${fmt(l.p90_v1)} → ${fmt(l.p90_v2)} (${fmt(l.delta_p90_pct)} %)</td><td class="num">${ic?`[${ic[0]} ; ${ic[1]}]`:'-'}</td>
+    <td class="num">${fmt(l.mannwhitney_p)}</td><td class="num">${fmt(r.errors_v1)} → ${fmt(r.errors_v2)} (${fmt(r.fisher_p)})</td></tr>`}).join('')+'</table>';}
+
+async function loadGoulots(){const src=document.getElementById('src-goulots').value;const out=document.getElementById('goulots-out');
+  const d=await api('/api/results/'+src);
+  if(!d.disponible||!d.b1||!d.b2){out.innerHTML='<p class="muted">Résultats absents pour cette source.</p>';return;}
+  const labels=Object.keys(d.b2.profil);
+  const constats=(b,k)=>(b.constats[k]||[]).map(f=>`<li><b>${esc(f.type)}</b> : ${esc(f.detail)}</li>`).join('')||'<li class="muted">aucun</li>';
+  out.innerHTML=`<table><tr><th>Endpoint</th><th>p95 v1 → v2</th><th>Part du temps v2</th><th>Pics v2</th><th>Constats v1</th><th>Constats v2</th></tr>`+
+    labels.map(k=>{const p1=d.b1.profil[k]||{},p2=d.b2.profil[k];
+      return `<tr><td>${k}</td><td class="num">${fmt(p1.p95_ms)} → ${p2.p95_ms} ms</td><td class="num">${p2.time_share_pct} %</td><td class="num">${p2.spike_rate_pct} %</td>
+      <td><ul style="margin:0;padding-left:16px">${constats(d.b1,k)}</ul></td><td><ul style="margin:0;padding-left:16px">${constats(d.b2,k)}</ul></td></tr>`}).join('')+'</table>';}
+
+/* ---------- IA */
+async function loadIA(){const d=await api('/api/ia');
+  const max=100;
+  document.getElementById('ia-scores').innerHTML=`<table><tr><th>Version</th><th>Exécutions</th><th>Moyenne</th><th style="width:28%"></th><th>Chiffres inventés</th><th>Contradictions</th><th>Goulot hors SLA oublié</th></tr>`+
+    d.versions.map(v=>`<tr><td><b>${v.version}</b></td><td class="num">${v.runs.map(r=>r.score_pct+' %').join(' · ')}</td>
+    <td class="num"><b>${v.moyenne} %</b></td><td><div class="bar" style="width:${v.moyenne}%;background:${v.version==='v3'?'#2f5bd3':'#98a2b3'}"></div></td>
+    <td class="num">${v.runs.map(r=>r.chiffres_inventes).join(' · ')}</td><td class="num">${v.runs.map(r=>r.contradictions).join(' · ')}</td>
+    <td class="num">${v.runs.filter(r=>r.goulots_obligatoires_absents.length).length} / ${v.runs.length}</td></tr>`).join('')+
+    `</table><p class="muted">Journal de prompts : ${d.journal.appels} appels, ${d.journal.minutes} min de calcul, ${d.journal.tokens_entree} tokens en entrée et ${d.journal.tokens_sortie} en sortie.</p>`;
+  document.getElementById('ia-demo').innerHTML=d.demo?`<div class="banner ${d.demo.score_pct>=75?'ok':'warn'}">Brouillon généré en direct : ${d.demo.score} (${d.demo.score_pct} %) · chiffres inventés : ${d.demo.chiffres_inventes} · contradictions : ${d.demo.contradictions}</div>`:'';
+  const sel=document.getElementById('rapports');const cur=sel.value;
+  sel.innerHTML='<option value="">Choisir un rapport…</option>'+d.rapports.map(r=>`<option ${r===cur?'selected':''}>${r}</option>`).join('');}
+
+async function voirFichier(chemin,target){if(!chemin)return;const el=document.getElementById(target);
+  const r=await fetch('/api/fichier?chemin='+encodeURIComponent(chemin));
+  if(!r.ok){el.innerHTML=`<p style="color:#b42318">Fichier absent : ${esc(chemin)}</p>`;return;}
+  const t=await r.text();
+  el.innerHTML=chemin.endsWith('.md')&&window.marked?marked.parse(t):`<pre>${esc(t)}</pre>`;}
+
+/* ---------- validation */
+async function loadValidation(){const d=await api('/api/validation');const out=document.getElementById('val-out');
+  if(!d.disponible){out.innerHTML='<p class="muted">Validation humaine absente.</p>';return;}
+  const cor=d.rows.filter(r=>r.statut==='corrigee').length;
+  out.innerHTML=`<p class="sub">Validateur : ${esc(d.validateur)} · ${cor} conclusion(s) sur ${d.rows.length} corrigée(s).</p>
+  <table><tr><th>Endpoint</th><th>Proposition de l'IA</th><th>Décision finale</th><th>Statut</th><th>Motif</th></tr>`+
+  d.rows.map(r=>`<tr><td>${r.endpoint}</td><td>${badge(r.ia_classification)}<div class="muted">cause : ${esc(r.ia_cause)}</div></td>
+    <td>${badge(r.classification)}<div class="muted">cause : ${esc(r.cause)}</div></td><td>${badge(r.statut)}</td><td>${esc(r.motif)}</td></tr>`).join('')+
+  `</table><p class="muted" style="margin-top:8px">Goulots : ${d.goulots.map(g=>`${g.endpoint} ${badge(g.statut)}`).join(' · ')}</p>`;}
+
+loadServices();setInterval(loadServices,15000);
+</script>
+</body>
+</html>

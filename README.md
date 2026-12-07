@@ -193,3 +193,14 @@ La décision de la CI est **statistique** ; le rapport de l'IA n'est jamais util
 ## Crédits
 
 Frontend basé sur [Orebi](https://github.com/noorjsdivs/orebishopping) de noorjsdivs.
+
+## Interface de démonstration
+
+Une page web permet de lancer chaque étape par un bouton et d'en voir le résultat : appels v1/v2, tests pytest, analyse, chaîne courte, test A/A, scores de l'IA, validation humaine.
+
+```bash
+source .venv/bin/activate
+python -m uvicorn demo.server:app --port 8500
+```
+
+Puis ouvrir http://localhost:8500 (les API v1 et v2 doivent tourner sur les ports 8001 et 8002). Les fichiers produits pendant la démo vont dans `demo-out/`.
